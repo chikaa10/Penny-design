@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penny Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ══ RESET + ROOT ══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+
+:root{
+  --ink:       #0D0F14;
+  --ink-mid:   #2D3142;
+  --slate:     #6B7280;
+  --mist:      #E8EAF0;
+  --paper:     #F7F8FA;
+  --white:     #FFFFFF;
+  --brand:     #4338CA;
+  --brand-sat: #5B50F0;
+  --brand-l:   #EEF2FF;
+  --brand-m:   #C7D2FE;
+  --amber:     #B45309;
+  --amber-l:   #FEF3C7;
+  --green:     #15803D;
+  --green-l:   #DCFCE7;
+  --rose:      #BE123C;
+  --rose-l:    #FFE4E6;
+
+  --serif:   'Playfair Display', Georgia, serif;
+  --sans:    'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono:    'Fira Code', monospace;
+
+  --max:     1120px;
+  --radius:  16px;
+}
+
+body{
+  font-family:var(--sans);
+  background:var(--white);
+  color:var(--ink);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+/* ══ NAV — minimal logo only ═══════════════════════════ */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--mist);
+  padding:0 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;
+}
+.nav-logo{
+  font-family:var(--serif);font-size:20px;
+  font-weight:700;color:var(--brand);
+  text-decoration:none;letter-spacing:-0.02em;
+}
+.nav-links{display:none}
+.nav-hamburger{display:none}
+.nav-drawer{display:none}
+.nav-cta{
+  font-size:12px;font-weight:700;
+  background:var(--brand);color:var(--white);
+  padding:8px 18px;border-radius:20px;
+  text-decoration:none;white-space:nowrap;
+  transition:background .15s;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-cta:hover{background:var(--brand-sat)}
+.nav-cta::before{content:"▶";font-size:9px}
+
+/* ══ BREADCRUMB TRAIL ════════════════════════════════════ */
+.breadcrumb{
+  position:sticky;
+  top:56px; /* sits right below the nav */
+  z-index:40;
+  background:rgba(255,255,255,0.97);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--mist);
+  padding:0 48px;
+  display:flex;align-items:center;
+  height:44px;
+  gap:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.breadcrumb::-webkit-scrollbar{display:none}
+
+/* Crumb item */
+.crumb{
+  display:flex;align-items:center;
+  gap:0;flex-shrink:0;
+}
+
+/* Separator arrow */
+.crumb::after{
+  content:"›";
+  font-size:16px;color:var(--mist);
+  padding:0 10px;
+  line-height:1;
+}
+.crumb:last-child::after{display:none}
+
+/* Crumb link */
+.crumb a{
+  font-size:12px;font-weight:500;
+  color:var(--slate);text-decoration:none;
+  padding:6px 12px;border-radius:20px;
+  display:flex;align-items:center;gap:6px;
+  transition:all .15s;
+  white-space:nowrap;
+}
+.crumb a:hover{
+  color:var(--brand);
+  background:var(--brand-l);
+}
+.crumb a.active{
+  color:var(--brand);
+  background:var(--brand-l);
+  font-weight:700;
+}
+
+/* Number badge inside crumb */
+.crumb-num{
+  font-size:9px;font-weight:800;
+  letter-spacing:0.06em;
+  color:var(--slate);
+  opacity:0.5;
+}
+.crumb a.active .crumb-num{
+  color:var(--brand);opacity:1;
+}
+
+/* Active crumb gets a dot indicator */
+.crumb a.active::before{
+  content:"";
+  width:6px;height:6px;border-radius:50%;
+  background:var(--brand);flex-shrink:0;
+}
+
+/* Current section label at right */
+.breadcrumb-current{
+  margin-left:auto;padding-left:16px;flex-shrink:0;
+  font-size:11px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--brand);
+  opacity:0;transition:opacity .3s;
+  display:flex;align-items:center;gap:6px;
+}
+.breadcrumb-current.visible{opacity:1}
+.breadcrumb-current::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--brand);animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1}50%{opacity:0.3}
+}
+
+@media(max-width:960px){
+  .nav{padding:0 24px}
+  .breadcrumb{padding:0 24px;top:56px}
+  .crumb a{padding:5px 10px;font-size:11px}
+  .breadcrumb-current{display:none}
+}
+.nav-cta::before{content:"▶  ";font-size:10px;opacity:0.8}
+
+/* ══ HERO ═══════════════════════════════════════════════ */
+.hero{
+  min-height:92vh;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:100px 80px 80px;
+  background:var(--ink);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 80% at 80% 20%, rgba(83,70,234,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 10% 90%, rgba(83,70,234,0.12) 0%, transparent 50%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:32px;
+}
+.hero-tag{
+  font-size:11px;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--brand-m);
+  background:rgba(199,210,254,0.12);
+  border:1px solid rgba(199,210,254,0.2);
+  padding:6px 14px;border-radius:20px;
+}
+.hero-dot{width:4px;height:4px;border-radius:50%;background:var(--brand-m);opacity:0.5}
+.hero-title{
+  font-family:var(--serif);
+  font-size:clamp(52px,7vw,96px);
+  font-weight:900;line-height:0.95;
+  color:var(--white);letter-spacing:-0.03em;
+  margin-bottom:28px;
+  max-width:800px;
+}
+.hero-title em{
+  color:transparent;
+  -webkit-text-stroke:1px rgba(199,210,254,0.6);
+  font-style:italic;
+}
+.hero-sub{
+  font-size:18px;font-weight:400;
+  color:rgba(255,255,255,0.55);
+  max-width:520px;line-height:1.75;
+  margin-bottom:56px;
+}
+.hero-sub strong{color:rgba(255,255,255,0.85);font-weight:600}
+.hero-pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{
+  font-size:12px;font-weight:500;
+  color:rgba(255,255,255,0.5);
+  border:1px solid rgba(255,255,255,0.12);
+  padding:7px 16px;border-radius:20px;
+  background:rgba(255,255,255,0.04);
+}
+
+/* ══ STATS ══════════════════════════════════════════════ */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--mist);
+  border-bottom:1px solid var(--mist);
+}
+.stat{
+  padding:48px 40px;
+  border-right:1px solid var(--mist);
+  position:relative;
+}
+.stat:last-child{border-right:none}
+.stat-num{
+  font-family:var(--serif);
+  font-size:clamp(36px,4vw,56px);
+  font-weight:900;line-height:1;
+  color:var(--brand);margin-bottom:10px;
+  letter-spacing:-0.02em;
+}
+.stat-label{font-size:13px;color:var(--slate);font-weight:400;line-height:1.5}
+.stat-note{
+  display:inline-block;margin-top:8px;
+  font-size:10px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--brand);
+  background:var(--brand-l);padding:3px 8px;border-radius:4px;
+}
+
+/* ══ SECTIONS ═══════════════════════════════════════════ */
+.section{padding:96px 80px}
+.section.bg-paper{background:var(--paper)}
+.section.bg-ink{background:var(--ink);color:var(--white)}
+.section.bg-brand{background:var(--brand);color:var(--white)}
+
+.container{max-width:var(--max);margin:0 auto}
+
+.section-eyebrow{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:20px;
+}
+.section-num{
+  font-size:10px;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--brand);
+  background:var(--brand-l);
+  padding:4px 10px;border-radius:4px;
+}
+.section-eyebrow-label{
+  font-size:11px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--slate);
+}
+.bg-ink .section-num{background:rgba(199,210,254,0.15);color:var(--brand-m)}
+.bg-ink .section-eyebrow-label{color:rgba(255,255,255,0.35)}
+
+.section-title{
+  font-family:var(--serif);
+  font-size:clamp(30px,4vw,52px);
+  font-weight:700;line-height:1.1;
+  letter-spacing:-0.02em;color:var(--ink);
+  margin-bottom:20px;
+}
+.bg-ink .section-title{color:var(--white)}
+.section-title em{color:var(--brand);font-style:italic}
+.bg-ink .section-title em{color:var(--brand-m)}
+
+.section-body{
+  font-size:17px;color:var(--slate);
+  line-height:1.8;max-width:680px;margin-bottom:56px;
+}
+.bg-ink .section-body{color:rgba(255,255,255,0.55)}
+
+.divider{height:1px;background:var(--mist);margin:0 80px}
+
+/* ══ CALLOUT ════════════════════════════════════════════ */
+.callout{
+  border-left:3px solid var(--brand);
+  background:var(--brand-l);
+  padding:24px 32px;border-radius:0 12px 12px 0;
+  margin-bottom:48px;
+}
+.callout p{
+  font-family:var(--serif);font-size:19px;
+  font-style:italic;line-height:1.65;color:var(--ink-mid);
+}
+.callout cite{
+  display:block;margin-top:10px;font-style:normal;
+  font-size:12px;font-weight:600;color:var(--slate);
+  letter-spacing:0.06em;text-transform:uppercase;
+}
+.bg-ink .callout{
+  background:rgba(199,210,254,0.08);
+  border-color:var(--brand-m);
+}
+.bg-ink .callout p{color:rgba(255,255,255,0.85)}
+
+/* ══ TWO COL ════════════════════════════════════════════ */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:48px}
+.col-card{
+  background:var(--white);border:1px solid var(--mist);
+  border-radius:var(--radius);padding:36px;
+}
+.col-card.accent{background:var(--brand-l);border-color:var(--brand-m)}
+.col-card.amber{background:var(--amber-l);border-color:#FDE68A}
+.col-card.green{background:var(--green-l);border-color:#BBF7D0}
+.col-card h3{
+  font-size:13px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--slate);margin-bottom:12px;
+}
+.col-card.accent h3{color:var(--brand)}
+.col-card.amber h3{color:var(--amber)}
+.col-card.green h3{color:var(--green)}
+.col-card p{font-size:15px;color:var(--slate);line-height:1.75}
+.col-card strong{color:var(--ink);font-weight:600}
+
+/* ══ META GRID ══════════════════════════════════════════ */
+.meta-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  background:var(--mist);border:1px solid var(--mist);
+  border-radius:var(--radius);overflow:hidden;margin-bottom:56px;
+}
+.meta-item{
+  background:var(--white);padding:24px 28px;
+}
+.meta-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--slate);margin-bottom:6px}
+.meta-val{font-size:15px;font-weight:600;color:var(--ink)}
+
+/* ══ COMPETITIVE TABLE ══════════════════════════════════ */
+.comp-table{
+  width:100%;border-collapse:separate;border-spacing:0;
+  border:1px solid var(--mist);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:24px;
+}
+.comp-table th{
+  background:var(--ink);color:var(--white);
+  font-size:11px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;padding:16px 20px;text-align:left;
+}
+.comp-table th:not(:first-child){text-align:center}
+.comp-table td{
+  padding:14px 20px;font-size:14px;
+  border-bottom:1px solid var(--mist);color:var(--slate);
+  background:var(--white);
+}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table td:not(:first-child){text-align:center}
+.comp-table tr.gap td{background:var(--amber-l);font-weight:600;color:var(--ink)}
+.comp-table tr.gap td:first-child{border-left:3px solid var(--amber)}
+.check{color:var(--green);font-weight:800}
+.cross{color:var(--rose);font-weight:800}
+.partial{color:var(--amber);font-weight:700}
+.fn{font-size:12px;color:var(--slate);font-style:italic;margin-bottom:48px}
+
+/* ══ CONSTRAINTS TABLE ══════════════════════════════════ */
+.constraints{display:flex;flex-direction:column;gap:3px;margin-bottom:48px}
+.constraint-row{
+  display:grid;grid-template-columns:56px 220px 1fr;
+  background:var(--white);border:1px solid var(--mist);
+  border-radius:12px;overflow:hidden;
+  transition:box-shadow .2s,transform .2s;
+}
+.constraint-row:hover{
+  box-shadow:0 8px 32px rgba(67,56,202,0.08);
+  transform:translateY(-1px);
+}
+.constraint-icon{
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;background:var(--paper);
+  border-right:1px solid var(--mist);
+}
+.constraint-title{
+  padding:20px 24px;font-size:14px;font-weight:700;
+  color:var(--ink);border-right:1px solid var(--mist);
+  display:flex;align-items:center;
+  background:var(--paper);
+}
+.constraint-body{
+  padding:20px 28px;font-size:14px;
+  color:var(--slate);line-height:1.7;
+}
+
+/* ══ PROCESS STEPS ══════════════════════════════════════ */
+.process-steps{display:flex;flex-direction:column;gap:3px;margin-bottom:48px}
+.process-step{
+  display:grid;grid-template-columns:60px 1fr;
+  background:var(--white);border:1px solid var(--mist);
+  border-radius:12px;overflow:hidden;
+}
+.step-num{
+  display:flex;align-items:flex-start;justify-content:center;
+  padding-top:24px;
+  background:var(--brand);
+  font-family:var(--serif);font-size:22px;font-weight:700;
+  color:var(--white);
+}
+.step-body{padding:22px 28px}
+.step-title{
+  font-size:15px;font-weight:700;color:var(--ink);
+  margin-bottom:6px;display:flex;align-items:center;gap:8px;
+}
+.ai-badge{
+  font-size:10px;font-weight:700;letter-spacing:0.06em;
+  text-transform:uppercase;
+  background:var(--brand-l);color:var(--brand);
+  padding:3px 8px;border-radius:4px;
+}
+.step-desc{font-size:14px;color:var(--slate);line-height:1.7}
+
+/* ══ FRUSTRATIONS ═══════════════════════════════════════ */
+.frustrations{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-bottom:32px;
+}
+.frustration{
+  background:var(--white);border:1px solid var(--mist);
+  border-radius:14px;padding:28px;
+  display:flex;gap:16px;
+}
+.fq{
+  font-family:var(--serif);font-size:52px;
+  color:var(--brand-m);line-height:0.75;flex-shrink:0;
+}
+.ft{font-size:15px;color:var(--ink-mid);line-height:1.7;font-style:italic}
+
+/* ══ PERSONAS ═══════════════════════════════════════════ */
+.personas{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:48px}
+.persona{
+  background:var(--white);border:1px solid var(--mist);
+  border-radius:var(--radius);overflow:hidden;
+}
+.persona-header{
+  padding:28px 32px 20px;
+  border-bottom:1px solid var(--mist);
+  background:var(--paper);
+}
+.persona-name{
+  font-family:var(--serif);font-size:26px;
+  font-weight:700;color:var(--ink);margin-bottom:4px;
+}
+.persona-meta{font-size:13px;color:var(--slate);margin-bottom:12px}
+.persona-quote{
+  font-size:14px;font-style:italic;color:var(--ink-mid);
+  padding:12px 16px;background:var(--white);
+  border-radius:10px;border:1px solid var(--mist);
+}
+.persona-body{padding:24px 32px}
+.persona-label{
+  font-size:10px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--brand);
+  margin-bottom:8px;margin-top:16px;
+}
+.persona-label:first-child{margin-top:0}
+.persona-text{font-size:14px;color:var(--slate);line-height:1.7}
+
+/* ══ MODES TABLE ════════════════════════════════════════ */
+.modes{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  margin-bottom:56px;
+}
+.mode-card{
+  border-radius:14px;padding:28px;
+  border:1px solid var(--mist);background:var(--white);
+  transition:box-shadow .2s;
+}
+.mode-card:hover{box-shadow:0 8px 24px rgba(67,56,202,0.1)}
+.mode-name{
+  font-size:12px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--brand);margin-bottom:10px;
+}
+.mode-what{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:10px;line-height:1.5}
+.mode-ex{
+  font-size:13px;color:var(--slate);font-style:italic;
+  line-height:1.65;padding:12px 14px;
+  background:var(--paper);border-radius:8px;
+}
+
+/* ══ FLOW CARDS ═════════════════════════════════════════ */
+.flows{display:flex;flex-direction:column;gap:24px;margin-bottom:48px}
+.flow-card{
+  border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--mist);
+}
+.flow-header{
+  padding:28px 36px;display:flex;align-items:flex-start;gap:20px;
+}
+.flow-header.f1{background:var(--ink-mid)}
+.flow-header.f2{background:var(--brand)}
+.flow-header.f3{background:var(--amber)}
+.flow-num{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:18px;font-weight:700;
+  color:var(--white);flex-shrink:0;
+}
+.flow-title{font-size:18px;font-weight:700;color:var(--white);margin-bottom:4px}
+.flow-meta{font-size:13px;color:rgba(255,255,255,0.65)}
+.flow-body{padding:32px 36px;background:var(--white)}
+.flow-desc{font-size:15px;color:var(--slate);line-height:1.8;margin-bottom:20px}
+.flow-highlight{
+  padding:16px 20px;
+  background:var(--brand-l);
+  border-radius:10px;
+  border-left:3px solid var(--brand);
+  font-size:14px;color:var(--ink-mid);line-height:1.65;
+}
+.flow-highlight strong{color:var(--brand)}
+
+/* ══ FIGMA EMBED ════════════════════════════════════════ */
+.figma-section{
+  background:var(--ink);
+  padding:96px 80px;
+}
+.figma-tabs{
+  display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap;
+}
+.ftab{
+  padding:12px 22px;border-radius:10px;cursor:pointer;
+  font-family:var(--sans);font-size:13px;font-weight:600;
+  border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);
+  transition:all .2s;display:flex;flex-direction:column;gap:3px;
+  text-align:left;
+}
+.ftab:hover{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.9)}
+.ftab.active{background:var(--brand-sat);border-color:var(--brand-sat);color:var(--white);box-shadow:0 4px 20px rgba(91,80,240,0.4)}
+.ftab-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.7}
+.ftab-title{font-size:14px}
+.figma-wrapper{
+  border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 32px 80px rgba(0,0,0,0.4);
+  background:#1a1b26;
+}
+.figma-chrome{
+  display:flex;align-items:center;gap:8px;
+  padding:12px 20px;background:rgba(255,255,255,0.03);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.figma-dot{width:10px;height:10px;border-radius:50%}
+.figma-dot.r{background:#FF5F56}
+.figma-dot.y{background:#FFBD2E}
+.figma-dot.g{background:#27C93F}
+.figma-url{
+  margin-left:8px;font-family:var(--mono);font-size:11px;
+  color:rgba(255,255,255,0.3);flex:1;
+}
+.figma-open{
+  font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,0.12);
+  padding:4px 12px;border-radius:6px;
+  transition:all .2s;white-space:nowrap;
+}
+.figma-open:hover{color:var(--white);border-color:rgba(255,255,255,0.3)}
+.figma-frame{width:100%;height:680px;border:none;display:block}
+.figma-meta{
+  display:flex;align-items:center;gap:12px;
+  margin-top:18px;
+}
+.figma-meta-item{font-size:13px;color:rgba(255,255,255,0.4)}
+.figma-meta-sep{color:rgba(255,255,255,0.2);font-size:18px}
+
+/* Figma setup card */
+.figma-setup{
+  margin-top:40px;
+  padding:28px 32px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px;
+}
+.figma-setup-title{
+  font-size:11px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:rgba(255,255,255,0.3);
+  margin-bottom:18px;
+}
+.figma-steps{display:flex;flex-direction:column;gap:12px}
+.figma-step{display:flex;gap:14px;font-size:14px;color:rgba(255,255,255,0.5);line-height:1.6;align-items:flex-start}
+.figma-step-n{
+  width:22px;height:22px;border-radius:50%;flex-shrink:0;
+  background:var(--brand-sat);color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;margin-top:1px;
+}
+.figma-step strong{color:rgba(255,255,255,0.85)}
+.figma-step code{
+  font-family:var(--mono);font-size:11px;
+  background:rgba(255,255,255,0.08);
+  padding:2px 6px;border-radius:4px;color:var(--brand-m);
+}
+
+/* ══ DECISIONS TABLE ════════════════════════════════════ */
+.decisions{
+  width:100%;border-collapse:separate;border-spacing:0;
+  border:1px solid var(--mist);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:48px;
+}
+.decisions th{
+  background:var(--ink);color:var(--white);
+  font-size:11px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;padding:16px 24px;text-align:left;
+}
+.decisions td{
+  padding:20px 24px;font-size:14px;
+  border-bottom:1px solid var(--mist);
+  color:var(--slate);line-height:1.7;vertical-align:top;
+}
+.decisions tr:last-child td{border-bottom:none}
+.decisions tr:nth-child(even) td{background:var(--paper)}
+.decisions td:first-child{font-weight:600;color:var(--ink)}
+.decisions td:last-child{font-style:italic}
+
+/* ══ IMPACT ═════════════════════════════════════════════ */
+.impact-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  margin-bottom:48px;
+}
+.impact-stat{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:var(--radius);padding:32px 24px;text-align:center;
+}
+.impact-num{
+  font-family:var(--serif);font-size:clamp(32px,3vw,48px);
+  font-weight:900;color:var(--brand-m);
+  line-height:1;margin-bottom:10px;letter-spacing:-0.02em;
+}
+.impact-label{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.5}
+
+.takeaways{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  margin-bottom:48px;
+}
+.takeaway-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:var(--radius);padding:32px;
+}
+.takeaway-title{
+  font-size:13px;font-weight:700;letter-spacing:0.07em;
+  text-transform:uppercase;color:rgba(255,255,255,0.35);
+  margin-bottom:18px;
+}
+.takeaway-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.takeaway-list li{
+  font-size:14px;color:rgba(255,255,255,0.6);
+  line-height:1.65;display:flex;gap:12px;align-items:flex-start;
+}
+.takeaway-list li::before{
+  content:"→";color:var(--brand-m);font-weight:700;flex-shrink:0;
+}
+
+/* ══ FOOTER ═════════════════════════════════════════════ */
+.footer{
+  background:var(--paper);
+  border-top:1px solid var(--mist);
+  padding:64px 80px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-left h2{
+  font-family:var(--serif);font-size:28px;
+  font-weight:700;color:var(--ink);margin-bottom:8px;
+}
+.footer-left p{font-size:14px;color:var(--slate)}
+.footer-links{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.footer-link{
+  font-size:14px;color:var(--slate);text-decoration:none;
+  font-weight:500;transition:color .15s;
+}
+.footer-link:hover{color:var(--brand)}
+.footer-tags{
+  margin-top:16px;font-size:11px;color:var(--slate);
+  letter-spacing:0.06em;text-align:right;
+}
+
+/* ══ ANIMATION ══════════════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* ══ RESPONSIVE ═════════════════════════════════════════ */
+@media(max-width:960px){
+  .nav-logo{padding:0 20px}
+  .nav-links{display:none!important}
+  .nav-hamburger{display:flex}
+  .hero{padding:88px 28px 60px}
+  .section{padding:64px 28px}
+  .divider{margin:0 28px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{padding:32px 28px}
+  .two-col,.personas,.frustrations,.modes,.takeaways,.impact-grid{grid-template-columns:1fr}
+  .meta-grid{grid-template-columns:1fr 1fr}
+  .constraint-row{grid-template-columns:48px 1fr}
+  .constraint-title{display:none}
+  .figma-section{padding:64px 28px}
+  .footer{flex-direction:column;gap:32px;padding:48px 28px;text-align:center}
+  .footer-links{align-items:center}
+  .footer-tags{text-align:center}
+}
+
+/* ══ SCANNABILITY LAYER ════════════════════════════════ */
+
+/* Reading progress bar */
+.progress-bar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--brand),var(--brand-sat));
+  z-index:200;transition:width .1s linear;
+}
+
+/* At-a-glance strip */
+.at-a-glance{
+  background:var(--ink);
+  padding:0 80px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.at-a-glance-inner{
+  display:flex;align-items:stretch;
+  max-width:var(--max);margin:0 auto;
+}
+.glance-item{
+  flex:1;padding:20px 24px;
+  border-right:1px solid rgba(255,255,255,0.07);
+  display:flex;flex-direction:column;gap:4px;
+}
+.glance-item:last-child{border-right:none}
+.glance-label{
+  font-size:10px;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;color:rgba(255,255,255,0.3);
+}
+.glance-val{
+  font-size:14px;font-weight:600;color:rgba(255,255,255,0.8);
+  line-height:1.4;
+}
+.glance-val strong{color:var(--brand-m)}
+
+/* Section lead — bold 1-line payoff right under the title */
+.section-lead{
+  font-size:19px;font-weight:700;color:var(--ink);
+  border-left:3px solid var(--brand);
+  padding:14px 20px;margin-bottom:28px;
+  background:var(--brand-l);border-radius:0 10px 10px 0;
+  line-height:1.45;
+}
+.bg-ink .section-lead{
+  color:var(--white);background:rgba(199,210,254,0.08);border-color:var(--brand-m);
+}
+.bg-paper .section-lead{color:var(--ink-mid)}
+
+/* Key insight pull-out */
+.insight-pull{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:20px 24px;margin:24px 0;
+  background:var(--paper);border-radius:12px;
+  border:1px solid var(--mist);
+}
+.insight-pull-icon{font-size:24px;flex-shrink:0;margin-top:2px}
+.insight-pull-text{font-size:15px;color:var(--ink-mid);line-height:1.65}
+.insight-pull-text strong{color:var(--ink);display:block;margin-bottom:4px;font-size:14px;letter-spacing:0.04em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+
+/* Bold scan anchors within body text */
+.scan-anchor{
+  display:inline-block;
+  font-weight:700;color:var(--ink);
+}
+
+/* Constraint row — add design impact chip */
+.constraint-impact{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:10px;
+  font-size:11px;font-weight:700;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--brand);
+  background:var(--brand-l);padding:4px 10px;border-radius:20px;
+}
+
+/* TL;DR tag */
+.tldr{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--brand);margin-bottom:20px;
+}
+.tldr::before{content:"TL;DR";background:var(--brand);color:white;padding:2px 8px;border-radius:4px;font-size:10px}
+
+/* Floating section tracker */
+.section-tracker{
+  position:fixed;right:32px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;
+  z-index:40;
+}
+.tracker-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--mist);border:2px solid var(--mist);
+  transition:all .2s;cursor:pointer;
+  display:block;text-decoration:none;
+}
+.tracker-dot.active{background:var(--brand);border-color:var(--brand);width:10px;height:10px;margin-left:-1px}
+.tracker-dot:hover{background:var(--brand-m);border-color:var(--brand-m)}
+
+/* Key number callout */
+.key-number{
+  font-family:var(--serif);font-size:clamp(28px,4vw,52px);
+  font-weight:900;color:var(--brand);line-height:1;
+  display:block;margin-bottom:4px;
+}
+
+/* Bold phrases in body */
+b, strong{color:var(--ink)}
+.section.bg-ink b,.section.bg-ink strong{color:var(--white)}
+.bg-paper b, .bg-paper strong{color:var(--ink-mid)}
+
+/* Scannability for long sections — visual breathing room */
+.section-body + .section-body{margin-top:-20px}
+p + p{margin-top:12px}
+
+/* Decision table — highlight the why column */
+.decisions td:last-child{
+  background:var(--brand-l)!important;
+  color:var(--ink-mid)!important;
+  font-style:normal!important;
+  border-left:2px solid var(--brand-m);
+}
+
+@media(max-width:960px){
+  .at-a-glance{padding:0 24px}
+  .at-a-glance-inner{flex-direction:column}
+  .glance-item{border-right:none;border-bottom:1px solid rgba(255,255,255,0.07);padding:16px 24px}
+  .section-tracker{display:none}
+}
+
+
+/* ══ PROTOTYPE PREVIEW CARDS ═══════════════════════════ */
+.proto-cards{ margin-bottom:24px; }
+.proto-card{
+  border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.08);
+}
+.proto-card-header{
+  display:flex;align-items:center;gap:20px;
+  padding:24px 32px;
+}
+.proto-card-header.f1{ background:var(--ink-mid); }
+.proto-card-header.f2{ background:var(--brand); }
+.proto-card-header.f3{ background:var(--amber); }
+.proto-card-num{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:18px;font-weight:700;
+  color:var(--white);flex-shrink:0;
+}
+.proto-card-title{ font-size:17px;font-weight:700;color:var(--white);margin-bottom:4px; }
+.proto-card-meta{ font-size:13px;color:rgba(255,255,255,0.65); }
+.proto-card-body{
+  padding:32px;background:rgba(255,255,255,0.03);
+  border-top:1px solid rgba(255,255,255,0.06);
+  display:flex;flex-direction:column;gap:24px;
+}
+/* Screen strip */
+.proto-card-screens{
+  display:flex;gap:12px;align-items:flex-end;
+}
+.proto-screen{
+  flex:1;border-radius:10px;overflow:hidden;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  display:flex;flex-direction:column;
+}
+.proto-screen-bar{
+  height:3px;background:var(--brand-sat);
+  border-radius:3px 3px 0 0;
+}
+.proto-screen-content{
+  padding:16px 10px;
+  display:flex;align-items:center;justify-content:center;
+  min-height:64px;
+}
+.proto-screen-label{
+  font-size:10px;font-weight:600;
+  letter-spacing:0.06em;text-transform:uppercase;
+  color:rgba(255,255,255,0.4);text-align:center;
+  line-height:1.4;
+}
+/* Open button */
+.proto-open-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 28px;border-radius:12px;
+  background:var(--white);color:var(--ink);
+  font-size:14px;font-weight:700;
+  text-decoration:none;
+  transition:all .2s;
+  width:100%;text-align:center;
+  letter-spacing:0.02em;
+}
+.proto-open-btn:hover{
+  background:var(--brand-l);color:var(--brand);
+  transform:translateY(-1px);
+  box-shadow:0 8px 24px rgba(79,70,229,0.2);
+}
+.proto-open-btn.f3-btn:hover{
+  background:var(--amber-l);color:var(--amber);
+  box-shadow:0 8px 24px rgba(180,83,9,0.2);
+}
+
+
+
+.figma-make-label{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.figma-make-badge{
+  font-size:11px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;
+  background:var(--brand-sat);color:white;
+  padding:5px 12px;border-radius:20px;
+  white-space:nowrap;
+}
+.figma-make-desc{
+  font-size:13px;color:rgba(255,255,255,0.45);
+}
+
+/* ══ FIGMA MAKE EMBED ═══════════════════════════════════ */
+.figma-make-wrapper{
+  border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 32px 80px rgba(0,0,0,0.4);
+  background:#1a1b26;
+}
+.figma-make-frame{
+  width:100%;
+  height:720px;
+  border:none;
+  display:block;
+}
+@media(max-width:960px){
+  .figma-make-frame{ height:500px; }
+}
+
+
+/* ══ PROTOTYPE PREVIEW ══════════════════════════════════ */
+.proto-preview{ display:flex; flex-direction:column; gap:20px; }
+
+.proto-flow-cards{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+}
+
+.proto-flow-card{
+  border-radius:16px; overflow:hidden;
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+.pfc-header{
+  display:flex; align-items:center; gap:16px;
+  padding:20px 24px;
+}
+.pfc-num{
+  width:36px; height:36px; border-radius:50%;
+  background:rgba(255,255,255,0.18);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; color:white;
+  flex-shrink:0; letter-spacing:0.04em;
+}
+.pfc-title{ font-size:14px; font-weight:700; color:white; margin-bottom:3px; }
+.pfc-meta{ font-size:11px; color:rgba(255,255,255,0.65); }
+
+.pfc-body{
+  padding:20px;
+  background:rgba(255,255,255,0.03);
+  border-top:1px solid rgba(255,255,255,0.06);
+  display:flex; flex-direction:column; gap:16px;
+}
+
+.pfc-screens{
+  display:flex; gap:8px; align-items:flex-end;
+}
+.pfc-screen{
+  flex:1; border-radius:8px; overflow:hidden;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.07);
+  display:flex; flex-direction:column;
+}
+.pfc-screen-top{ height:3px; }
+.pfc-screen span{
+  display:block; padding:10px 6px;
+  font-size:9px; font-weight:600;
+  letter-spacing:0.05em; text-transform:uppercase;
+  color:rgba(255,255,255,0.35);
+  text-align:center; line-height:1.4;
+}
+
+.pfc-desc{
+  font-size:13px; color:rgba(255,255,255,0.45);
+  line-height:1.65;
+}
+
+/* Big CTA button */
+.proto-big-cta{
+  display:flex; align-items:center; gap:24px;
+  padding:28px 32px;
+  background:var(--brand-sat);
+  border-radius:16px;
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,0.15);
+  transition:all .2s;
+  cursor:pointer;
+}
+.proto-big-cta:hover{
+  background:#6C63FF;
+  transform:translateY(-2px);
+  box-shadow:0 16px 48px rgba(91,80,240,0.4);
+}
+.proto-big-cta-icon{
+  width:52px; height:52px; border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; color:white; flex-shrink:0;
+}
+.proto-big-cta-title{
+  font-size:18px; font-weight:700; color:white;
+  margin-bottom:4px;
+}
+.proto-big-cta-sub{
+  font-size:13px; color:rgba(255,255,255,0.65);
+}
+.proto-big-cta-arrow{
+  margin-left:auto; font-size:24px; color:rgba(255,255,255,0.6);
+  flex-shrink:0; transition:transform .2s;
+}
+.proto-big-cta:hover .proto-big-cta-arrow{ transform:translate(3px,-3px); }
+
+@media(max-width:960px){
+  .proto-flow-cards{ grid-template-columns:1fr; }
+  .proto-big-cta{ padding:20px 24px; }
+  .proto-big-cta-title{ font-size:16px; }
+}
+
+/* ══ ACCESSIBILITY SECTION ══════════════════════════════ */
+.a11y-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.a11y-card {
+  background: var(--white);
+  border: 1px solid var(--mist);
+  border-radius: var(--radius);
+  padding: 32px;
+}
+.a11y-card-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+  display: block;
+}
+.a11y-card-title {
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--brand); margin-bottom: 8px;
+}
+.a11y-card-criterion {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--slate); opacity: 0.7;
+  margin-bottom: 12px; display: block;
+}
+.a11y-card p {
+  font-size: 14px; color: var(--slate); line-height: 1.75;
+}
+.a11y-card strong { color: var(--ink); }
+
+/* Contrast swatches */
+.contrast-row {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 48px;
+}
+.contrast-pair {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  align-items: center; gap: 20px;
+  background: var(--white);
+  border: 1px solid var(--mist);
+  border-radius: 12px;
+  padding: 16px 24px;
+}
+.contrast-swatch {
+  width: 100%; height: 44px;
+  border-radius: 8px;
+  display: flex; align-items: center;
+  justify-content: center;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.contrast-meta { font-size: 13px; color: var(--ink); line-height: 1.6; }
+.contrast-meta span { display: block; font-size: 11px; color: var(--slate); margin-top: 2px; }
+.contrast-badge {
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 20px; white-space: nowrap;
+}
+.contrast-badge.pass { background: var(--green-l); color: var(--green); }
+.contrast-badge.warn { background: var(--amber-l); color: var(--amber); }
+
+/* Touch target diagram */
+.target-row {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.target-item {
+  flex: 1; min-width: 160px;
+  background: var(--white);
+  border: 1px solid var(--mist);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 12px; text-align: center;
+}
+.target-demo {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.target-min-box {
+  width: 44px; height: 44px;
+  border: 2px dashed var(--brand-m);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--brand-l);
+  font-size: 11px; font-weight: 700;
+  color: var(--brand);
+  position: relative;
+}
+.target-label-box {
+  position: absolute; bottom: -22px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px; font-weight: 700;
+  color: var(--brand); white-space: nowrap;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.target-name {
+  font-size: 12px; font-weight: 700;
+  color: var(--ink); margin-top: 12px;
+}
+.target-size {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--brand); background: var(--brand-l);
+  padding: 3px 8px; border-radius: 4px;
+}
+.target-status {
+  font-size: 11px; font-weight: 700;
+  color: var(--green);
+}
+
+/* WCAG checklist */
+.wcag-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  border: 1px solid var(--mist); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 48px;
+}
+.wcag-table th {
+  background: var(--ink); color: var(--white);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 14px 20px; text-align: left;
+}
+.wcag-table td {
+  padding: 14px 20px; font-size: 13px;
+  border-bottom: 1px solid var(--mist);
+  color: var(--slate); background: var(--white);
+  vertical-align: top; line-height: 1.6;
+}
+.wcag-table tr:last-child td { border-bottom: none; }
+.wcag-table tr:nth-child(even) td { background: var(--paper); }
+.wcag-table td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.wcag-table td:last-child { text-align: center; }
+.badge-pass {
+  display: inline-block;
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--green-l); color: var(--green);
+  padding: 3px 10px; border-radius: 20px;
+}
+.badge-considered {
+  display: inline-block;
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--brand-l); color: var(--brand);
+  padding: 3px 10px; border-radius: 20px;
+}
+
+/* Color-only callout */
+.not-color-only {
+  display: flex; gap: 16px; align-items: stretch;
+  margin-bottom: 48px;
+}
+.color-only-example {
+  flex: 1; border-radius: 14px; padding: 24px;
+  border: 1px solid var(--mist);
+  background: var(--white);
+}
+.color-only-example h4 {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+.color-only-example h4.bad { color: var(--rose); }
+.color-only-example h4.good { color: var(--green); }
+.mock-alert {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 10px;
+  font-size: 13px; line-height: 1.5;
+}
+.mock-alert.bad-alert {
+  background: var(--amber-l);
+  border-left: 3px solid var(--amber);
+  color: var(--ink);
+}
+.mock-alert.good-alert {
+  background: var(--amber-l);
+  border-left: 3px solid var(--amber);
+  color: var(--ink);
+}
+.mock-alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.mock-alert-body strong { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.mock-alert-body p { font-size: 12px; color: var(--slate); }
+
+@media(max-width:960px){
+  .a11y-grid { grid-template-columns: 1fr; }
+  .contrast-pair { grid-template-columns: 1fr; gap: 12px; }
+  .not-color-only { flex-direction: column; }
+}
+
+/* ══ FIGMA DESIGN EMBEDS ════════════════════════════════ */
+.design-flows { display: flex; flex-direction: column; gap: 48px; margin-bottom: 48px; }
+
+.design-flow-block { display: flex; flex-direction: column; gap: 0; }
+
+.design-flow-header {
+  display: flex; align-items: center; gap: 20px;
+  padding: 22px 32px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.design-flow-header.f1 { background: var(--ink-mid); }
+.design-flow-header.f2 { background: var(--brand); }
+.design-flow-header.f3 { background: var(--amber); }
+
+.design-flow-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 18px; font-weight: 700;
+  color: var(--white); flex-shrink: 0;
+}
+.design-flow-title { font-size: 17px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+.design-flow-meta  { font-size: 13px; color: rgba(255,255,255,0.65); }
+
+.design-flow-open {
+  margin-left: auto; flex-shrink: 0;
+  font-size: 12px; font-weight: 700;
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 6px 16px; border-radius: 20px;
+  text-decoration: none; white-space: nowrap;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.design-flow-open:hover { background: rgba(255,255,255,0.15); color: var(--white); }
+
+.design-embed-wrapper {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  overflow: hidden;
+  background: #1a1b26;
+}
+
+.design-embed-chrome {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.design-chrome-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.design-figma-frame {
+  width: 100%; height: 600px;
+  border: none; display: block;
+}
+
+.design-flow-desc {
+  padding: 20px 32px;
+  background: rgba(255,255,255,0.02);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 14px; color: rgba(255,255,255,0.55);
+  line-height: 1.7;
+}
+.design-flow-desc strong { color: rgba(255,255,255,0.9); }
+
+@media(max-width:960px){
+  .design-figma-frame { height: 420px; }
+  .design-flow-header { padding: 18px 20px; flex-wrap: wrap; gap: 12px; }
+  .design-flow-open { margin-left: 0; }
+}
+
+/* ══ PROTOTYPE TABS + EMBED ══════════════════════════════ */
+.proto-tab-bar {
+  display: flex; gap: 6px; margin-bottom: 0; flex-wrap: wrap;
+}
+.proto-tab {
+  padding: 11px 22px; border-radius: 10px 10px 0 0;
+  font-family: var(--sans); font-size: 13px; font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-bottom: none;
+  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.45);
+  cursor: pointer; transition: all .2s;
+  display: flex; flex-direction: column; gap: 2px; text-align: left;
+}
+.proto-tab:hover { background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.8); }
+.proto-tab.active {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.18);
+  color: var(--white);
+}
+.proto-tab-flow { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; }
+.proto-tab-name { font-size: 13px; }
+
+.proto-embed-shell {
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0 12px 12px 12px;
+  overflow: hidden;
+  background: #1a1b26;
+}
+.proto-embed-chrome {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 18px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  justify-content: space-between;
+}
+.proto-chrome-dots { display: flex; gap: 6px; }
+.proto-chrome-dot  { width: 10px; height: 10px; border-radius: 50%; }
+.proto-chrome-url  {
+  font-family: var(--mono); font-size: 11px;
+  color: rgba(255,255,255,0.25); flex: 1; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 0 16px;
+}
+.proto-chrome-open {
+  font-size: 11px; font-weight: 600;
+  color: rgba(255,255,255,0.4);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 4px 12px; border-radius: 6px;
+  text-decoration: none; white-space: nowrap;
+  transition: all .15s;
+}
+.proto-chrome-open:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+
+.proto-embed-panel { display: none; }
+.proto-embed-panel.active { display: block; }
+
+.proto-iframe {
+  width: 100%; height: 680px;
+  border: none; display: block;
+}
+
+.proto-embed-caption {
+  padding: 16px 24px;
+  background: rgba(255,255,255,0.02);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 13px; color: rgba(255,255,255,0.45);
+  line-height: 1.6; display: flex; align-items: center; gap: 10px;
+}
+.proto-embed-caption strong { color: rgba(255,255,255,0.8); }
+.proto-embed-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; background: var(--brand-sat);
+  color: white; padding: 3px 8px; border-radius: 4px;
+  white-space: nowrap; flex-shrink: 0;
+}
+
+@media(max-width:960px){
+  .proto-iframe { height: 480px; }
+  .proto-tab { padding: 9px 14px; }
+  .proto-chrome-url { display: none; }
+}
+
+/* ══ FIGMA MAKE INLINE EMBED ═════════════════════════════ */
+.make-embed-shell {
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0 12px 12px 12px;
+  overflow: hidden;
+  background: #1a1b26;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+}
+.make-iframe {
+  width: 100%;
+  height: 780px;
+  border: none;
+  display: block;
+}
+.make-embed-note {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.make-embed-label {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+@media(max-width:960px){
+  .make-iframe { height: 560px; }
+}
+
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+
+
+<!-- Section tracker -->
+<div class="section-tracker" aria-hidden="true">
+  <a href="#" class="tracker-dot active" title="Hero"></a>
+  <a href="#problem" class="tracker-dot" title="Problem"></a>
+  <a href="#constraints" class="tracker-dot" title="Constraints"></a>
+  <a href="#research" class="tracker-dot" title="Research"></a>
+  <a href="#prototype" class="tracker-dot" title="Prototype"></a>
+  <a href="#decisions" class="tracker-dot" title="Decisions"></a>
+  <a href="#impact" class="tracker-dot" title="Impact"></a>
+  <a href="#accessibility" class="tracker-dot" title="Accessibility"></a>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <a class="nav-logo" href="#" title="Back to top">Penny</a>
+  <a class="nav-cta" href="https://www.figma.com/make/kTknkH7CK0V7nJTrNq9uNR/Prototype-mobile-banking-flows?fullscreen=1&t=qyKOoApl2jYaP8zo-1" target="_blank" rel="noopener">View prototype</a>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb" id="breadcrumb">
+  <div class="crumb"><a href="#" data-section="" class="crumb-link">Overview</a></div>
+  <div class="crumb"><a href="#problem" data-section="problem" class="crumb-link"><span class="crumb-num">01</span> Problem</a></div>
+  <div class="crumb"><a href="#constraints" data-section="constraints" class="crumb-link"><span class="crumb-num">02</span> Constraints</a></div>
+  <div class="crumb"><a href="#research" data-section="research" class="crumb-link"><span class="crumb-num">03</span> Research</a></div>
+  <div class="crumb"><a href="#prototype" data-section="prototype" class="crumb-link"><span class="crumb-num">04</span> Prototype</a></div>
+  <div class="crumb"><a href="#accessibility" data-section="accessibility" class="crumb-link"><span class="crumb-num">05</span> Accessibility</a></div>
+  <div class="crumb"><a href="#decisions" data-section="decisions" class="crumb-link"><span class="crumb-num">06</span> Decisions</a></div>
+  <div class="crumb"><a href="#impact" data-section="impact" class="crumb-link"><span class="crumb-num">07</span> Impact</a></div>
+  <div class="breadcrumb-current" id="bc-current">Overview</div>
+</div>
+
+<!-- Mobile drawer (kept for future use but hidden) -->
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eyebrow">
+    <span class="hero-tag">Case Study</span>
+    <span class="hero-dot"></span>
+    <span class="hero-tag">Mobile UI Design</span>
+    <span class="hero-dot"></span>
+    <span class="hero-tag">Fintech</span>
+  </div>
+  <h1 class="hero-title">Penny<br><em>Conversational</em><br>Finance AI</h1>
+  <p class="hero-sub">
+    A conversational AI add-on layer for existing Canadian banking apps. <strong>Not a new app. The layer that lets users talk to the data they already have.</strong>
+  </p>
+  <div class="hero-pills">
+    <span class="pill">Sole Product Designer</span>
+    <span class="pill">6-week sprint</span>
+    <span class="pill">iOS native</span>
+    <span class="pill">Figma + Claude + Figma Make</span>
+    <span class="pill">21 screens · 3 flows</span>
+  </div>
+</header>
+
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat reveal">
+    <div class="stat-num">62%</div>
+    <div class="stat-label">Estimated reduction in time to understand monthly spend</div>
+    <span class="stat-note">Estimated</span>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">4.4/5</div>
+    <div class="stat-label">Trust rating for Penny AI feature post-prototype (n=5)</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">0/5</div>
+    <div class="stat-label">Major Canadian banks offer conversational query on transactions</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Fully designed prototype flows, 21 screens total</div>
+  </div>
+</div>
+
+<!-- OVERVIEW / PROBLEM -->
+<section class="section" id="problem">
+  <div class="container">
+    <div class="section-eyebrow">
+      <span class="section-num">01</span>
+      <span class="section-eyebrow-label">The Problem</span>
+    </div>
+    <h2 class="section-title">Existing banking apps are<br><em>data-rich but insight-poor</em></h2>
+    <p class="section-lead">All five major Canadian banks show spending by category. That is where the experience ends. There is no conversational layer anywhere.</p>
+    <p class="section-body" style="margin-bottom:40px">Users open their app, see a balance, check categories, and close it without understanding their spending patterns, upcoming risks, or what to do next. Users with a question show spending by category. That is where the experience ends. There is no way to ask a follow-up question, drill into a pattern, or get guidance on what to do next. Users with a question have to leave the app entirely.</p>
+
+    <div class="two-col reveal">
+      <div class="col-card">
+        <h3>The gap</h3>
+        <p>Scotiabank, CIBC, Neo, TD, and RBC all show spending by category. But none of them let users have a conversation with their own data. <strong>"How many times did I eat out this month?"</strong> is unanswerable inside every major Canadian banking app.</p>
+      </div>
+      <div class="col-card accent">
+        <h3>The opportunity</h3>
+        <p>Embed a conversational AI layer <strong>inside an existing bank app, not alongside it.</strong> The user already has an account. The bank already has their transaction data. Penny is the layer that lets them talk to it.</p>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <p>"The gap in Canadian banking is not that banks do not offer insights. It is that none of them let you have a conversation with your own money."</p>
+    </div>
+
+    <div class="meta-grid reveal">
+      <div class="meta-item"><div class="meta-label">Role</div><div class="meta-val">Sole Product Designer</div></div>
+      <div class="meta-item"><div class="meta-label">Timeline</div><div class="meta-val">6-week sprint</div></div>
+      <div class="meta-item"><div class="meta-label">Platform</div><div class="meta-val">iOS mobile (native patterns)</div></div>
+      <div class="meta-item"><div class="meta-label">Tools</div><div class="meta-val">Figma, Claude, Figma Make</div></div>
+    </div>
+
+    <!-- Competitive table -->
+    <div class="section-eyebrow" style="margin-top:64px">
+      <span class="section-num">02</span>
+      <span class="section-eyebrow-label">Competitive Analysis</span>
+    </div>
+    <h2 class="section-title" style="margin-bottom:20px">What the market does<br><em>and where it stops</em></h2>
+    <p class="section-body">Audited all five major Canadian banks across 28 interaction criteria. The pattern is consistent across all of them.</p>
+
+    <table class="comp-table reveal">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>Scotiabank</th>
+          <th>CIBC</th>
+          <th>Neo</th>
+          <th>TD</th>
+          <th>RBC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Spending by category</td>
+          <td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td>
+        </tr>
+        <tr>
+          <td>Monthly cashflow summary</td>
+          <td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td>
+        </tr>
+        <tr>
+          <td>Push insight alerts</td>
+          <td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td>
+        </tr>
+        <tr class="gap">
+          <td>Ask a question about your data</td>
+          <td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="partial">~</td><td class="check">✓*</td>
+        </tr>
+        <tr class="gap">
+          <td>Proactive savings optimization</td>
+          <td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td>
+        </tr>
+        <tr class="gap">
+          <td>Contextual AI inside transaction flow</td>
+          <td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fn">* RBC Ask NOMI supports basic spending queries but lives in a separate module, not embedded in the transaction flow. ~ TD Clari is a standalone app, not integrated into the main banking experience.</p>
+
+    <div class="two-col reveal">
+      <div class="col-card green">
+        <h3>What Ask NOMI does</h3>
+        <p>RBC's Ask NOMI is the most advanced consumer AI in Canadian banking. Users can ask text or voice questions about their spending. It is genuinely good.</p>
+      </div>
+      <div class="col-card amber">
+        <h3>Where Ask NOMI stops</h3>
+        <p>Ask NOMI is a separate module. You navigate to it, ask a question, and leave. It is not embedded in the transaction detail view or any other banking flow. It never says <strong>here is what you should do about it.</strong></p>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <p>"Every bank app shows me my spending in categories. But I still do not know if my spending is actually okay, or what I should do about it."</p>
+      <cite>Research participant, 34, Toronto</cite>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONSTRAINTS -->
+<section class="section bg-paper" id="constraints">
+  <div class="container">
+    <div class="section-eyebrow">
+      <span class="section-num">03</span>
+      <span class="section-eyebrow-label">Real-World Constraints</span>
+    </div>
+    <h2 class="section-title">Why this has not shipped yet<br><em>and what that means for the design</em></h2>
+    <p class="section-lead">Five well-resourced banks have not shipped this. There are five real reasons. Each one shaped a specific design decision in Penny.</p>
+    <p class="section-body">If an obvious opportunity has not been taken by five well-resourced banks, there are real reasons. Mapping those reasons shaped every design decision in Penny.</p>
+
+    <div class="callout reveal">
+      <p>This section is what separates a portfolio concept from a senior product perspective. It shows you understand enterprise product constraints, not just greenfield design.</p>
+    </div>
+
+    <div class="tldr" style="margin-bottom:20px">5 constraints mapped</div>
+    <div class="constraints reveal">
+      <div class="constraint-row">
+        <div class="constraint-icon">⚖️</div>
+        <div class="constraint-title">Regulatory risk</div>
+        <div class="constraint-body">In Canada, any AI that says "you should cut dining to save $150" crosses into personalised financial advice, regulated by OSFI and provincial securities commissions. This is why CIBC Insights says "did you notice this charge was higher?" rather than "here is what you should do." Penny addresses this by framing all guidance as <strong>observations, never directives</strong>, and always showing the data it drew from so users can verify the reasoning.
+        <div class="constraint-impact">Design response: observations not directives</div></div>
+      </div>
+      <div class="constraint-row">
+        <div class="constraint-icon">🏗️</div>
+        <div class="constraint-title">Legacy data pipelines</div>
+        <div class="constraint-body">To answer "how many times did I get coffee this month?" in real time, you need clean merchant categorisation, fast query infrastructure, and a model that understands natural language intent against financial data. Most banks have the raw data but not the pipeline architecture to serve it conversationally. RBC Ask NOMI took years to build and still handles roughly 75% of queries in-app. Penny's design assumes this infrastructure exists and <strong>focuses on the UX layer on top of it</strong>.
+        <div class='constraint-impact'>Design response: UX layer only, no infra scope</div></div>
+      </div>
+      <div class="constraint-row">
+        <div class="constraint-icon">🏢</div>
+        <div class="constraint-title">Organisational complexity</div>
+        <div class="constraint-body">Shipping a conversational AI layer requires core banking, data, compliance, security, fraud, UX, and legal to align on a feature that does not directly generate revenue. The coordination cost is enormous. This is why Penny is designed as an add-on layer rather than a standalone app: it is far easier to <strong>get internal sign-off on an embedded feature</strong> than an entirely new product surface.
+        <div class="constraint-impact">Design response: add-on layer, not standalone</div></div>
+      </div>
+      <div class="constraint-row">
+        <div class="constraint-icon">💰</div>
+        <div class="constraint-title">Misaligned business incentives</div>
+        <div class="constraint-body">Banks profit from overdraft fees, credit card interest, and loan products. A feature that helps users spend more intentionally is not in the bank's short-term financial interest. The design case for Penny rests on <strong>retention: users who understand their finances are less likely to churn</strong> to a neobank.
+        <div class="constraint-impact">Design response: retention argument for internal buy-in</div></div>
+      </div>
+      <div class="constraint-row">
+        <div class="constraint-icon">🔒</div>
+        <div class="constraint-title">AI trust threshold in finance</div>
+        <div class="constraint-body">Financial data is the most sensitive category of personal data. Users are significantly more skeptical of AI guidance on money than on music or travel. Every design decision in Penny from showing source transactions below every answer to letting users tune Penny's proactivity is a direct response to this trust threshold. AI that is <strong>opaque or pushy in a financial context destroys trust faster than it builds it</strong>.
+        <div class="constraint-impact">Design response: source transparency + user-controlled proactivity</div></div>
+      </div>
+    </div>
+
+    <div class="two-col reveal">
+      <div class="col-card">
+        <h3>What I changed because of constraints</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> Observations not directives: "your dining is higher" not "you should spend less"</li>
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> Source transparency: every answer shows which transactions it drew from</li>
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> User-controlled proactivity via the sensitivity slider</li>
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> Add-on not standalone, addressing the organisational coordination problem</li>
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> Plain English always, reducing the perceived liability of AI guidance</li>
+        </ul>
+      </div>
+      <div class="col-card accent">
+        <h3>What I did not try to solve</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> The regulatory classification problem. A real bank would need legal sign-off on every piece of copy</li>
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> Pipeline infrastructure. Building that layer is an engineering problem outside the scope of this UX work</li>
+          <li style="font-size:14px;color:var(--slate);padding-left:16px;position:relative;line-height:1.6"><span style="position:absolute;left:0;color:var(--brand);font-weight:700">→</span> Business incentive misalignment. That is an executive and commercial problem, not a design one</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RESEARCH -->
+<section class="section" id="research">
+  <div class="container">
+    <div class="section-eyebrow">
+      <span class="section-num">04</span>
+      <span class="section-eyebrow-label">User Research</span>
+    </div>
+    <h2 class="section-title">Who we are designing for<br><em>and what they need</em></h2>
+    <p class="section-lead">Users do not lack data. They lack the ability to ask questions about it. The workaround is 1 to 2 hours of Excel work per month.</p>
+    <p class="section-body">Six semi-structured interviews with Canadians aged 25 to 42, mixed financial literacy levels. Used Claude to synthesise transcripts into affinity clusters. Three friction themes emerged consistently: users cannot interrogate their own data, the workaround is painfully manual, and the bank's existing help channel financial advisor calls carries enough emotional friction that users avoid it entirely.</p>
+
+    <div class="frustrations reveal">
+      <div class="frustration">
+        <span class="fq">"</span>
+        <p class="ft">I can see my dining category total but I do not know if that is too much or fine for my income.</p>
+      </div>
+      <div class="frustration">
+        <span class="fq">"</span>
+        <p class="ft">I wanted to know how many Uber rides I took last month. There is no way to just ask.</p>
+      </div>
+      <div class="frustration">
+        <span class="fq">"</span>
+        <p class="ft">The app tells me what happened. It never tells me what to do about it.</p>
+      </div>
+      <div class="frustration">
+        <span class="fq">"</span>
+        <p class="ft">I would actually use this if I could ask it questions like I would ask a friend.</p>
+      </div>
+      <div class="frustration">
+        <span class="fq">"</span>
+        <p class="ft">I end up copying my statement into Excel, manually tagging each transaction, building a little spreadsheet. It takes me an hour or two every month just to understand where I actually spent. And I still do not know what to do about it after.</p>
+      </div>
+      <div class="frustration">
+        <span class="fq">"</span>
+        <p class="ft">The categories on the app are fine but I still have to go through them one by one to find where I can save. The bank calls me from a financial advisor but honestly it feels like too much I do not want to sit on a call and explain my spending to a stranger. It feels uncomfortable.</p>
+      </div>
+    </div>
+
+    <!-- Key insight callout -->
+    <div class="tldr" style="margin-top:48px">Key findings</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:48px" class="reveal">
+      <div style="background:var(--amber-l);border:1px solid #FDE68A;border-radius:14px;padding:28px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--amber);margin-bottom:12px">The hidden workaround</div>
+        <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px">1 to 2 hours of manual Excel work, every month</div>
+        <p style="font-size:14px;color:var(--slate);line-height:1.7">Multiple participants described the same workaround: export the statement, paste it into Excel, manually categorise transactions, and build a budget grid. This is the current "solution" for anyone who wants to understand their spending beyond what the bank app shows. Penny replaces this entirely with a 30-second conversational query.</p>
+      </div>
+      <div style="background:var(--rose-l);border:1px solid #FECDD3;border-radius:14px;padding:28px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--rose);margin-bottom:12px">The existing solution that fails</div>
+        <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px">Banks already know and their fix creates new friction</div>
+        <p style="font-size:14px;color:var(--slate);line-height:1.7">Banks proactively offer financial advisor calls for budgeting help. But users avoid them. The call requires scheduling, explanation, and discussing personal finances with a stranger too much emotional overhead for something they just wanted a quick answer to. Penny is the low-stakes, private, always-available alternative that the call was never able to be.</p>
+      </div>
+    </div>
+
+    <div class="personas reveal">
+      <div class="persona">
+        <div class="persona-header">
+          <div class="persona-name">Maya, 32</div>
+          <div class="persona-meta">UX Researcher · Toronto</div>
+          <div class="persona-quote">"I know I should budget, I just don't."</div>
+        </div>
+        <div class="persona-body">
+          <div class="persona-label">Goals</div>
+          <div class="persona-text">Understand if she is on track without logging in daily. Ask the app questions when she is curious, not on a schedule.</div>
+          <div class="persona-label">Frustrations</div>
+          <div class="persona-text">TD app shows past data with no way to interrogate it. "I wanted to know if I was spending more on Ubers than last month. I had to manually count transactions."</div>
+        </div>
+      </div>
+      <div class="persona">
+        <div class="persona-header">
+          <div class="persona-name">Darius, 38</div>
+          <div class="persona-meta">Software Engineer · Vancouver</div>
+          <div class="persona-quote">"I make decent money. I'm not sure where it goes."</div>
+        </div>
+        <div class="persona-body">
+          <div class="persona-label">Goals</div>
+          <div class="persona-text">Get specific savings suggestions without setting up a full budget. Know where he is leaking money without exporting to a spreadsheet.</div>
+          <div class="persona-label">Frustrations</div>
+          <div class="persona-text">CIBC Insights gives category totals but "there is no way to ask it anything. It just shows me a pie chart and I am supposed to figure out what that means."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Design process -->
+    <div class="section-eyebrow" style="margin-top:72px">
+      <span class="section-num">05</span>
+      <span class="section-eyebrow-label">Design Process</span>
+    </div>
+    <h2 class="section-title" style="margin-bottom:20px">How AI was used throughout,<br><em>not just in the product</em></h2>
+
+    <div class="process-steps reveal">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Competitive Audit</div>
+          <div class="step-desc"><strong>28 criteria. 5 banks. One finding:</strong> RBC goes furthest with Ask NOMI but even it lacks contextual integration and proactive optimization guidance. Key finding: RBC goes furthest with Ask NOMI but even it lacks contextual integration and proactive optimization guidance.</div>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Generative Research + Persona Synthesis <span class="ai-badge">AI-assisted</span></div>
+          <div class="step-desc"><strong>6 interviews. 3 friction themes.</strong> Claude used to synthesise transcripts into affinity clusters. Used Claude to synthesise transcripts into affinity clusters and identify the top 3 friction themes.</div>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Real-World Constraints Mapping</div>
+          <div class="step-desc"><strong>Most portfolios skip this step.</strong> Mapped the five core reasons banks have not shipped this: regulatory risk, legacy pipelines, organisational complexity, business incentive misalignment, and AI trust threshold. Each constraint shaped a design decision.</div>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">IA + Conversational Design <span class="ai-badge">AI-assisted</span></div>
+          <div class="step-desc">Designed the full IA including the chat interface, query affordances, and how to surface AI suggestions contextually within existing flows rather than as a separate tab.</div>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Design System Generation <span class="ai-badge">Claude + Figma Make</span></div>
+          <div class="step-desc"><strong>No manual token setup.</strong> Used Claude to generate the complete design system as a structured .md file all 16 colour tokens, 11 text styles, component specs, and motion principles. Fed that file directly into Figma Make, which scaffolded the components from the token definitions. This replaced manual token setup entirely.</div>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-title">Prototype + Usability Validation</div>
+          <div class="step-desc"><strong>5 usability tests. 3 critical screens iterated.</strong> With the design system scaffolded by Figma Make, focused on interaction design, edge cases, and wiring all 3 flows. Ran 5 usability tests and iterated on 3 critical screens.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Feature modes -->
+    <div class="section-eyebrow" style="margin-top:72px">
+      <span class="section-num">06</span>
+      <span class="section-eyebrow-label">The AI Feature</span>
+    </div>
+    <h2 class="section-title" style="margin-bottom:20px">Penny Intelligence:<br><em>three modes, one layer</em></h2>
+
+    <div class="modes reveal">
+      <div class="mode-card">
+        <div class="mode-name">Ask</div>
+        <div class="mode-what">User asks a freeform question. Penny responds in plain English.</div>
+        <div class="mode-ex">"How many times did I get coffee this month?" Penny: "17 times, totalling $94.30, up from 12 last month."</div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name">Optimize</div>
+        <div class="mode-what">User asks for savings guidance. Penny identifies patterns and quantifies potential savings.</div>
+        <div class="mode-ex">"Where can I save $200?" Penny: "Cutting dining visits from 14 to 8 per month saves roughly $190 based on your average spend."</div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name">Ambient</div>
+        <div class="mode-what">Penny surfaces a contextual insight proactively, only when genuinely useful, never mid-task.</div>
+        <div class="mode-ex">Weekly: "Your subscription total crept up $23 this month. 3 charges you have not used in 60 days."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTOTYPE FLOWS + FIGMA EMBED -->
+<section class="figma-section" id="prototype">
+  <div class="container">
+    <div class="section-eyebrow">
+      <span class="section-num" style="background:rgba(199,210,254,0.12);color:var(--brand-m)">07</span>
+      <span class="section-eyebrow-label" style="color:rgba(255,255,255,0.35)">Prototype Flows</span>
+    </div>
+    <h2 class="section-title" style="color:var(--white);margin-bottom:16px">Three flows,<br><em style="color:var(--brand-m)">zero account setup</em></h2>
+    <p class="section-lead" style="margin-bottom:28px">The user already has a bank account. Penny just needs to introduce itself. Flow 1 is 3 screens. Flows 2 and 3 are the features no competitor supports end-to-end.</p>
+    <p class="section-body">Flow 1 replaces 12-screen standalone onboarding with a 3-screen feature introduction that works inside an existing bank app. The user already has an account. Penny just needs to introduce itself.</p>
+
+    <!-- Flow summaries -->
+    <div class="flows reveal" style="margin-bottom:56px">
+      <div class="flow-card">
+        <div class="flow-header f1">
+          <div class="flow-num">1</div>
+          <div>
+            <div class="flow-title">Feature Introduction</div>
+            <div class="flow-meta">3 screens · No account setup · Works inside any existing bank app</div>
+          </div>
+        </div>
+        <div class="flow-body">
+          <p class="flow-desc">A bottom sheet appears the first time the user sees the Ask Penny pill. Screen 1: what Penny can do in one sentence with three concrete example questions drawn from real data. Screen 2: the sensitivity slider, the one element that stays because it is about personal preference, not trust-building. Screen 3: Penny's first insight using real existing transaction data immediately, no OAuth, no sync, because the bank already has it.</p>
+          <div class="flow-highlight"><strong>Design highlight:</strong> The sensitivity calibration is framed as a question, not a settings menu. "How hands-on do you want Penny to be?" Users who set this themselves engage significantly more with AI features.</div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-header f2">
+          <div class="flow-num">2</div>
+          <div>
+            <div class="flow-title">Conversational Query</div>
+            <div class="flow-meta">4 screens · Target completion under 30 seconds · Core differentiator</div>
+          </div>
+        </div>
+        <div class="flow-body">
+          <p class="flow-desc">User taps the Ask Penny pill, which floats persistently above the bottom navigation. A chat sheet slides up. Four suggested query chips appear immediately, drawn contextually from the user's recent activity. User types or taps a query. Penny responds in one to two sentences with the specific figure, a comparison to prior period, and one optional action.</p>
+          <div class="flow-highlight"><strong>Example response:</strong> "You spent $112 at coffee shops this month across 19 visits, up from $74 last month. Your most frequent spot is Balzac's at $6.40 avg. Want to see the full list or set a soft limit?" This is the flow no competitor supports end-to-end.</div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-header f3">
+          <div class="flow-num">3</div>
+          <div>
+            <div class="flow-title">Spend Anomaly + AI-Guided Optimization</div>
+            <div class="flow-meta">5 screens · Target completion under 60 seconds · Key trust moment</div>
+          </div>
+        </div>
+        <div class="flow-body">
+          <p class="flow-desc">Penny ambient card appears on home: "Your dining spend is 2 times higher this week." Calm language, amber left border, never alarming. Tap expands to show which transactions drove the anomaly. Three resolution options are sequenced to move users toward AI engagement: Set soft limit, I know dismiss, Ask Penny about this.</p>
+          <div class="flow-highlight"><strong>Design highlight:</strong> "Ask Penny about this" is the last option because users who dismiss anomalies twice are more receptive to AI guidance on the third encounter. The sequence builds engagement over time.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Figma embed -->
+    <div class="figma-make-label">
+      <span class="figma-make-badge">Figma UI Designs</span>
+      <span class="figma-make-desc">All 3 flows embedded below — pan and zoom inside each frame, or open in Figma.</span>
+    </div>
+
+    <div class="design-flows reveal">
+
+      <!-- ── FLOW 1 ── -->
+      <div class="design-flow-block">
+        <div class="design-flow-header f1">
+          <div class="design-flow-num">1</div>
+          <div>
+            <div class="design-flow-title">Feature Introduction</div>
+            <div class="design-flow-meta">3 screens · No account setup · Works inside any existing bank app</div>
+          </div>
+          <a class="design-flow-open" href="https://www.figma.com/design/N2ccFdqmrxong3x18aWLg9/Penny-AI?node-id=149-49" target="_blank" rel="noopener noreferrer" aria-label="Open Flow 1 in Figma (opens in new tab)">Open in Figma ↗</a>
+        </div>
+        <div class="design-embed-wrapper">
+          <div class="design-embed-chrome" aria-hidden="true">
+            <span class="design-chrome-dot" style="background:#FF5F56"></span>
+            <span class="design-chrome-dot" style="background:#FFBD2E"></span>
+            <span class="design-chrome-dot" style="background:#27C93F"></span>
+          </div>
+          <iframe
+            class="design-figma-frame"
+            title="Flow 1 – Feature Introduction UI designs in Figma"
+            src="https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/design/N2ccFdqmrxong3x18aWLg9/Penny-AI?node-id=149-49"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="design-flow-desc">
+          <strong>What you're looking at:</strong> A 3-screen bottom sheet that appears the first time a user sees the Ask Penny pill. No new account. No OAuth. Penny uses transaction data the bank already holds.
+        </div>
+      </div>
+
+      <!-- ── FLOW 2 ── -->
+      <div class="design-flow-block">
+        <div class="design-flow-header f2">
+          <div class="design-flow-num">2</div>
+          <div>
+            <div class="design-flow-title">Conversational Query</div>
+            <div class="design-flow-meta">4 screens · Target under 30 seconds · Core differentiator</div>
+          </div>
+          <a class="design-flow-open" href="https://www.figma.com/design/N2ccFdqmrxong3x18aWLg9/Penny-AI?node-id=123-1043" target="_blank" rel="noopener noreferrer" aria-label="Open Flow 2 in Figma (opens in new tab)">Open in Figma ↗</a>
+        </div>
+        <div class="design-embed-wrapper">
+          <div class="design-embed-chrome" aria-hidden="true">
+            <span class="design-chrome-dot" style="background:#FF5F56"></span>
+            <span class="design-chrome-dot" style="background:#FFBD2E"></span>
+            <span class="design-chrome-dot" style="background:#27C93F"></span>
+          </div>
+          <iframe
+            class="design-figma-frame"
+            title="Flow 2 – Conversational Query UI designs in Figma"
+            src="https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/design/N2ccFdqmrxong3x18aWLg9/Penny-AI?node-id=123-1043"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="design-flow-desc">
+          <strong>What you're looking at:</strong> The flow no Canadian bank supports end-to-end. Tap Ask Penny → chat sheet slides up → type or tap a suggested chip → get a plain-English answer with source transactions in under 30 seconds.
+        </div>
+      </div>
+
+      <!-- ── FLOW 3 ── -->
+      <div class="design-flow-block">
+        <div class="design-flow-header f3">
+          <div class="design-flow-num">3</div>
+          <div>
+            <div class="design-flow-title">Spend Anomaly + AI-Guided Optimization</div>
+            <div class="design-flow-meta">5 screens · Target under 60 seconds · Key trust moment</div>
+          </div>
+          <a class="design-flow-open" href="https://www.figma.com/design/N2ccFdqmrxong3x18aWLg9/Penny-AI?node-id=1-5" target="_blank" rel="noopener noreferrer" aria-label="Open Flow 3 in Figma (opens in new tab)">Open in Figma ↗</a>
+        </div>
+        <div class="design-embed-wrapper">
+          <div class="design-embed-chrome" aria-hidden="true">
+            <span class="design-chrome-dot" style="background:#FF5F56"></span>
+            <span class="design-chrome-dot" style="background:#FFBD2E"></span>
+            <span class="design-chrome-dot" style="background:#27C93F"></span>
+          </div>
+          <iframe
+            class="design-figma-frame"
+            title="Flow 3 – Spend Anomaly and Optimization UI designs in Figma"
+            src="https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/design/N2ccFdqmrxong3x18aWLg9/Penny-AI?node-id=1-5"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="design-flow-desc">
+          <strong>What you're looking at:</strong> Penny's ambient anomaly card appears on the home screen with calm language and an amber border — never alarming. Tapping expands to show which transactions drove the spike, then offers three resolution options sequenced to build AI engagement over time.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── PROTOTYPE EMBED ── -->
+    <div style="margin-top:56px">
+      <div class="figma-make-label" style="margin-bottom:20px">
+        <span class="figma-make-badge">Interactive Prototype</span>
+        <span class="figma-make-desc">Click through all 3 flows below — or open full screen in a new tab.</span>
+      </div>
+
+      <!-- Tab bar -->
+      <div class="proto-tab-bar" role="tablist" aria-label="Prototype flows">
+        <button class="proto-tab active" role="tab" aria-selected="true"  aria-controls="proto-panel-1" id="proto-tab-1" onclick="switchProto(0)">
+          <span class="proto-tab-flow">Flow 01</span>
+          <span class="proto-tab-name">Feature Introduction</span>
+        </button>
+        <button class="proto-tab"        role="tab" aria-selected="false" aria-controls="proto-panel-2" id="proto-tab-2" onclick="switchProto(1)" tabindex="-1">
+          <span class="proto-tab-flow">Flow 02</span>
+          <span class="proto-tab-name">Conversational Query</span>
+        </button>
+        <button class="proto-tab"        role="tab" aria-selected="false" aria-controls="proto-panel-3" id="proto-tab-3" onclick="switchProto(2)" tabindex="-1">
+          <span class="proto-tab-flow">Flow 03</span>
+          <span class="proto-tab-name">Spend Anomaly</span>
+        </button>
+      </div>
+
+      <!-- Embed shell -->
+      <div class="proto-embed-shell">
+
+        <!-- Flow 1 -->
+        <div class="proto-embed-panel active" id="proto-panel-1" role="tabpanel" aria-labelledby="proto-tab-1">
+          <div class="proto-embed-chrome" aria-hidden="true">
+            <div class="proto-chrome-dots">
+              <span class="proto-chrome-dot" style="background:#FF5F56"></span>
+              <span class="proto-chrome-dot" style="background:#FFBD2E"></span>
+              <span class="proto-chrome-dot" style="background:#27C93F"></span>
+            </div>
+            <span class="proto-chrome-url">figma.com/proto · Flow 01 · Feature Introduction</span>
+            <a class="proto-chrome-open" href="https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A3&node-id=142-4&viewport=117%2C64%2C0.59&t=XNAYFZfJtpEunqbB-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=142%3A4" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          </div>
+          <iframe
+            id="proto-frame-1"
+            class="proto-iframe"
+            title="Interactive prototype – Flow 1: Feature Introduction"
+            src="https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A3&node-id=142-4&viewport=117%2C64%2C0.59&t=XNAYFZfJtpEunqbB-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=142%3A4"
+            allowfullscreen
+            loading="eager">
+          </iframe>
+          <div class="proto-embed-caption">
+            <span class="proto-embed-tag">3 screens</span>
+            <span><strong>Feature Introduction</strong> — A bottom sheet introduces Penny inside the existing bank app. No new account, no OAuth. The sensitivity slider sets AI proactivity on screen 2.</span>
+          </div>
+        </div>
+
+        <!-- Flow 2 -->
+        <div class="proto-embed-panel" id="proto-panel-2" role="tabpanel" aria-labelledby="proto-tab-2">
+          <div class="proto-embed-chrome" aria-hidden="true">
+            <div class="proto-chrome-dots">
+              <span class="proto-chrome-dot" style="background:#FF5F56"></span>
+              <span class="proto-chrome-dot" style="background:#FFBD2E"></span>
+              <span class="proto-chrome-dot" style="background:#27C93F"></span>
+            </div>
+            <span class="proto-chrome-url">figma.com/proto · Flow 02 · Conversational Query</span>
+            <a class="proto-chrome-open" href="https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A4&node-id=70-52&p=f&viewport=79%2C154%2C0.47&t=bLiHvkcb5WqCamLL-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=69%3A4" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          </div>
+          <iframe
+            id="proto-frame-2"
+            class="proto-iframe"
+            title="Interactive prototype – Flow 2: Conversational Query"
+            src=""
+            data-src="https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A4&node-id=70-52&p=f&viewport=79%2C154%2C0.47&t=bLiHvkcb5WqCamLL-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=69%3A4"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+          <div class="proto-embed-caption">
+            <span class="proto-embed-tag">4 screens</span>
+            <span><strong>Conversational Query</strong> — Tap the Ask Penny pill, ask a question, get a plain-English answer with source transactions in under 30 seconds. The flow no Canadian bank supports end-to-end.</span>
+          </div>
+        </div>
+
+        <!-- Flow 3 -->
+        <div class="proto-embed-panel" id="proto-panel-3" role="tabpanel" aria-labelledby="proto-tab-3">
+          <div class="proto-embed-chrome" aria-hidden="true">
+            <div class="proto-chrome-dots">
+              <span class="proto-chrome-dot" style="background:#FF5F56"></span>
+              <span class="proto-chrome-dot" style="background:#FFBD2E"></span>
+              <span class="proto-chrome-dot" style="background:#27C93F"></span>
+            </div>
+            <span class="proto-chrome-url">figma.com/proto · Flow 03 · Spend Anomaly + Optimization</span>
+            <a class="proto-chrome-open" href="https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A5&node-id=90-575&viewport=105%2C185%2C0.53&t=Qo7Qr1UvK0WL05i3-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=117%3A2" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          </div>
+          <iframe
+            id="proto-frame-3"
+            class="proto-iframe"
+            title="Interactive prototype – Flow 3: Spend Anomaly and Optimization"
+            src=""
+            data-src="https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A5&node-id=90-575&viewport=105%2C185%2C0.53&t=Qo7Qr1UvK0WL05i3-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=117%3A2"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+          <div class="proto-embed-caption">
+            <span class="proto-embed-tag">5 screens</span>
+            <span><strong>Spend Anomaly + Optimization</strong> — Ambient card surfaces a spending spike. Tap to see the transactions, then choose: set a soft limit, dismiss, or ask Penny. Resolution options are sequenced to build AI engagement over time.</span>
+          </div>
+        </div>
+
+      </div><!-- /proto-embed-shell -->
+
+      <!-- Figma Make inline embed -->
+      <div class="make-embed-block" style="margin-top:32px">
+
+        <div class="figma-make-label" style="margin-bottom:12px">
+          <span class="figma-make-badge">Figma Make · Full Prototype</span>
+          <span class="figma-make-desc">All 3 flows · Interactive · Click through screens below</span>
+          <a href="https://www.figma.com/make/kTknkH7CK0V7nJTrNq9uNR/Prototype-mobile-banking-flows?fullscreen=1&t=qyKOoApl2jYaP8zo-1" target="_blank" rel="noopener noreferrer"
+             style="margin-left:auto;font-size:12px;font-weight:700;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.15);padding:5px 14px;border-radius:20px;text-decoration:none;white-space:nowrap;transition:all .15s;flex-shrink:0"
+             aria-label="Open Figma Make prototype full screen (opens in new tab)">
+            Full screen ↗
+          </a>
+        </div>
+
+        <div class="make-embed-shell">
+          <div class="proto-embed-chrome" aria-hidden="true">
+            <div class="proto-chrome-dots">
+              <span class="proto-chrome-dot" style="background:#FF5F56"></span>
+              <span class="proto-chrome-dot" style="background:#FFBD2E"></span>
+              <span class="proto-chrome-dot" style="background:#27C93F"></span>
+            </div>
+            <span class="proto-chrome-url">figma.com/make · Penny AI · All 3 flows</span>
+            <a class="proto-chrome-open" href="https://www.figma.com/make/kTknkH7CK0V7nJTrNq9uNR/Prototype-mobile-banking-flows?fullscreen=1&t=qyKOoApl2jYaP8zo-1" target="_blank" rel="noopener noreferrer" aria-label="Open in new tab">Open ↗</a>
+          </div>
+          <iframe
+            class="make-iframe"
+            title="Penny AI interactive prototype built with Figma Make — all 3 flows"
+            src="https://www.figma.com/make/kTknkH7CK0V7nJTrNq9uNR/Prototype-mobile-banking-flows?fullscreen=1&t=qyKOoApl2jYaP8zo-1"
+            allowfullscreen
+            allow="clipboard-read; clipboard-write"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <p class="make-embed-note">
+          <span style="color:rgba(255,255,255,0.3);font-size:12px">
+            If the prototype doesn't load, your browser may be blocking third-party frames. Use the
+            <a href="https://www.figma.com/make/kTknkH7CK0V7nJTrNq9uNR/Prototype-mobile-banking-flows?fullscreen=1&t=qyKOoApl2jYaP8zo-1" target="_blank" rel="noopener noreferrer" style="color:var(--brand-m);text-decoration:none;font-weight:600">full-screen link ↗</a>
+            instead.
+          </span>
+        </p>
+
+      </div>
+
+    </div><!-- /prototype embed wrapper -->
+
+
+
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACCESSIBILITY -->
+<section class="section" id="accessibility">
+  <div class="container">
+
+    <div class="section-eyebrow">
+      <span class="section-num">08</span>
+      <span class="section-eyebrow-label">Accessibility</span>
+    </div>
+    <h2 class="section-title">Designed for everyone —<br><em>WCAG 2.1 AA</em></h2>
+    <p class="section-lead">Accessibility was a design constraint, not a post-launch checklist. Every Penny UI decision was reviewed against WCAG 2.1 AA criteria from the first wireframe.</p>
+    <p class="section-body">Financial tools carry a higher accessibility obligation than most. If a user cannot understand a spend anomaly alert because of low contrast, or cannot tap the Ask Penny pill because the touch target is too small, the feature fails them at exactly the moment it was supposed to help. These are the four criteria that shaped Penny's visual and interaction design.</p>
+
+    <!-- ── COLOUR CONTRAST ── -->
+    <div class="section-eyebrow" style="margin-top:0">
+      <span class="section-num" style="background:var(--brand-l);color:var(--brand)">1.4.3</span>
+      <span class="section-eyebrow-label">Colour Contrast — Minimum AA</span>
+    </div>
+    <h3 class="section-title" style="font-size:clamp(22px,2.5vw,32px);margin-bottom:16px">Every text pair checked,<br><em>not just the obvious ones</em></h3>
+    <p class="section-body" style="margin-bottom:28px">The three riskiest pairs in the Penny palette — brand indigo on white, body text on the dark hero, and amber alert text on its tinted background — all meet or exceed the 4.5:1 minimum. The amber was the closest call and required darkening the text token from the initial draft.</p>
+
+    <div class="contrast-row reveal">
+      <div class="contrast-pair">
+        <div class="contrast-swatch" style="background:#4338CA;color:#fff">Ask Penny</div>
+        <div class="contrast-meta">
+          <strong>Brand indigo #4338CA on white</strong>
+          <span>Primary CTA buttons, active nav, breadcrumb labels</span>
+          <span style="margin-top:6px;display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:12px;color:var(--brand);background:var(--brand-l);padding:2px 8px;border-radius:4px">7.0 : 1</span>
+            Required: 4.5:1 for normal text
+          </span>
+        </div>
+        <span class="contrast-badge pass">✓ Pass</span>
+      </div>
+      <div class="contrast-pair">
+        <div class="contrast-swatch" style="background:#0D0F14;color:rgba(255,255,255,0.90)">Your dining spend</div>
+        <div class="contrast-meta">
+          <strong>White on ink #0D0F14</strong>
+          <span>Hero, prototype section, and all dark-background copy</span>
+          <span style="margin-top:6px;display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:12px;color:var(--brand);background:var(--brand-l);padding:2px 8px;border-radius:4px">17.5 : 1</span>
+            Required: 4.5:1 for normal text
+          </span>
+        </div>
+        <span class="contrast-badge pass">✓ Pass</span>
+      </div>
+      <div class="contrast-pair">
+        <div class="contrast-swatch" style="background:#FEF3C7;color:#B45309">Spend anomaly detected</div>
+        <div class="contrast-meta">
+          <strong>Amber #B45309 on amber-light #FEF3C7</strong>
+          <span>Anomaly alert labels, constraint badges, key findings</span>
+          <span style="margin-top:6px;display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:12px;color:var(--brand);background:var(--brand-l);padding:2px 8px;border-radius:4px">4.6 : 1</span>
+            Required: 4.5:1 · Initial draft was 3.8:1 — darkened token
+          </span>
+        </div>
+        <span class="contrast-badge pass">✓ Pass</span>
+      </div>
+      <div class="contrast-pair">
+        <div class="contrast-swatch" style="background:#DCFCE7;color:#15803D">Resolved</div>
+        <div class="contrast-meta">
+          <strong>Green #15803D on green-light #DCFCE7</strong>
+          <span>Success states, resolved anomaly screen, capability checks</span>
+          <span style="margin-top:6px;display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:12px;color:var(--brand);background:var(--brand-l);padding:2px 8px;border-radius:4px">5.9 : 1</span>
+            Required: 4.5:1 for normal text
+          </span>
+        </div>
+        <span class="contrast-badge pass">✓ Pass</span>
+      </div>
+    </div>
+
+    <!-- ── NOT COLOUR ALONE ── -->
+    <div class="section-eyebrow">
+      <span class="section-num" style="background:var(--brand-l);color:var(--brand)">1.4.1</span>
+      <span class="section-eyebrow-label">Use of Colour — Not colour alone</span>
+    </div>
+    <h3 class="section-title" style="font-size:clamp(22px,2.5vw,32px);margin-bottom:16px">Penny's anomaly alerts never<br><em>rely on colour to communicate</em></h3>
+    <p class="section-body" style="margin-bottom:28px">The spend anomaly card uses amber to signal urgency — but a user with deuteranopia or viewing on a greyscale display would still understand it. The border, the label, and the copy all carry the message independently of colour.</p>
+
+    <div class="not-color-only reveal">
+      <div class="color-only-example">
+        <h4 class="bad">✗ Colour only — fails 1.4.1</h4>
+        <div class="mock-alert bad-alert">
+          <div class="mock-alert-body">
+            <p>Your dining spend is higher this week.</p>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--slate);margin-top:12px;line-height:1.6">An amber background alone doesn't convey urgency to a user who cannot perceive colour. No label, no icon, no text indicator of status.</p>
+      </div>
+      <div class="color-only-example">
+        <h4 class="good">✓ Multi-channel — passes 1.4.1</h4>
+        <div class="mock-alert good-alert">
+          <div class="mock-alert-icon">⚠</div>
+          <div class="mock-alert-body">
+            <strong>Spend anomaly · Dining</strong>
+            <p>Your dining spend is 2× higher than your weekly average. Tap to see which transactions drove this.</p>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--slate);margin-top:12px;line-height:1.6">Same amber background, but now paired with a left border, a warning icon, a bold status label, and descriptive copy. Colour is one of four signals, not the only one.</p>
+      </div>
+    </div>
+
+    <!-- ── TOUCH TARGETS ── -->
+    <div class="section-eyebrow">
+      <span class="section-num" style="background:var(--brand-l);color:var(--brand)">2.5.5</span>
+      <span class="section-eyebrow-label">Target Size — 44 × 44pt minimum</span>
+    </div>
+    <h3 class="section-title" style="font-size:clamp(22px,2.5vw,32px);margin-bottom:16px">Every tappable element<br><em>spec'd at 44 × 44pt or larger</em></h3>
+    <p class="section-body" style="margin-bottom:28px">iOS Human Interface Guidelines and WCAG 2.5.5 both specify 44 × 44pt as the minimum touch target. In a financial app, a missed tap on the wrong action can be costly. All interactive Penny elements were spec'd against this constraint in Figma before any visual polish was applied.</p>
+
+    <div class="target-row reveal">
+      <div class="target-item">
+        <div class="target-demo" style="height:72px;display:flex;align-items:center;justify-content:center">
+          <div style="background:var(--brand);color:white;padding:12px 20px;border-radius:24px;font-size:13px;font-weight:700;min-height:44px;display:flex;align-items:center">Ask Penny</div>
+        </div>
+        <div class="target-name">Ask Penny Pill</div>
+        <div class="target-size">48 × 48 pt</div>
+        <div class="target-status">✓ Passes</div>
+      </div>
+      <div class="target-item">
+        <div class="target-demo" style="height:72px;display:flex;align-items:center;justify-content:center">
+          <div style="background:var(--brand-l);color:var(--brand);border:1.5px solid var(--brand-m);padding:10px 18px;border-radius:20px;font-size:12px;font-weight:600;min-height:44px;display:flex;align-items:center">How much did I spend on dining?</div>
+        </div>
+        <div class="target-name">Query Chip</div>
+        <div class="target-size">44 × 44 pt min</div>
+        <div class="target-status">✓ Passes</div>
+      </div>
+      <div class="target-item">
+        <div class="target-demo" style="height:72px;display:flex;align-items:center;justify-content:center">
+          <div style="width:160px;height:8px;background:var(--mist);border-radius:4px;position:relative">
+            <div style="position:absolute;top:50%;left:40%;transform:translate(-50%,-50%);width:24px;height:24px;background:var(--brand);border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.2)"></div>
+            <div style="position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:2px dashed var(--brand-m);border-radius:8px;left:calc(40% - 22px);background:rgba(67,56,202,0.05)"></div>
+          </div>
+        </div>
+        <div class="target-name">Sensitivity Slider Handle</div>
+        <div class="target-size">44 × 44 pt tap zone</div>
+        <div class="target-status">✓ Passes</div>
+      </div>
+      <div class="target-item">
+        <div class="target-demo" style="height:72px;display:flex;align-items:center;justify-content:center">
+          <div style="background:var(--amber-l);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:10px 16px;font-size:12px;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center">Set a soft limit →</div>
+        </div>
+        <div class="target-name">Anomaly Action Button</div>
+        <div class="target-size">full-width × 48 pt</div>
+        <div class="target-status">✓ Passes</div>
+      </div>
+    </div>
+
+    <!-- ── MOTION ── -->
+    <div class="section-eyebrow">
+      <span class="section-num" style="background:var(--brand-l);color:var(--brand)">2.3.3</span>
+      <span class="section-eyebrow-label">Animation from Interactions — Reduced motion support</span>
+    </div>
+    <h3 class="section-title" style="font-size:clamp(22px,2.5vw,32px);margin-bottom:16px">All motion is purposeful<br><em>and defeatable</em></h3>
+
+    <div class="a11y-grid reveal" style="margin-bottom:48px">
+      <div class="a11y-card">
+        <span class="a11y-card-title">Bottom sheet slide-up</span>
+        <span class="a11y-card-criterion">Criterion 2.3.3 · Motion</span>
+        <p>The Ask Penny sheet animates in from the bottom — a standard iOS pattern. With <code style="font-family:var(--mono);font-size:11px;background:var(--paper);padding:2px 6px;border-radius:4px">prefers-reduced-motion</code> enabled, the sheet appears instantly. No information is lost; only the transition is removed.</p>
+      </div>
+      <div class="a11y-card">
+        <span class="a11y-card-title">Penny card pulse animation</span>
+        <span class="a11y-card-criterion">Criterion 2.3.3 · Motion</span>
+        <p>The ambient Penny card uses a subtle pulse to draw attention to a new insight. This animation runs at under 3 Hz — safely below the photosensitivity threshold. Under reduced motion, the card appears statically with a solid border instead.</p>
+      </div>
+      <div class="a11y-card">
+        <span class="a11y-card-title">Chip reveal stagger</span>
+        <span class="a11y-card-criterion">Criterion 2.3.3 · Motion</span>
+        <p>Query chips appear with a staggered fade-in when the chat sheet opens. The stagger is 60ms — imperceptible as motion but adding visual polish. Under reduced motion, all chips appear simultaneously at full opacity.</p>
+      </div>
+      <div class="a11y-card">
+        <span class="a11y-card-title">No autoplay, no parallax</span>
+        <span class="a11y-card-criterion">Criterion 2.2.2 · Pause / Stop</span>
+        <p>Penny contains no autoplaying video, no looping carousels, and no parallax scroll effects. The only persistent animation is the ambient card pulse, which the user can disable via iOS system settings — a conscious scope decision.</p>
+      </div>
+    </div>
+
+    <!-- ── WCAG CHECKLIST ── -->
+    <div class="section-eyebrow">
+      <span class="section-num" style="background:var(--brand-l);color:var(--brand)">AA</span>
+      <span class="section-eyebrow-label">Full WCAG 2.1 AA Criteria Map</span>
+    </div>
+    <h3 class="section-title" style="font-size:clamp(22px,2.5vw,32px);margin-bottom:20px">What was addressed,<br><em>and what was intentionally scoped out</em></h3>
+
+    <table class="wcag-table reveal">
+      <thead>
+        <tr>
+          <th scope="col">Criterion</th>
+          <th scope="col">Penny Design Decision</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1.4.3 — Contrast (Minimum)</td>
+          <td>All text/background pairs validated at 4.5:1+. Amber token darkened in revision to meet threshold. Dark backgrounds use white at ≥75% opacity.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>1.4.1 — Use of Colour</td>
+          <td>Spend anomaly alerts use border + icon + label text in addition to amber colour. Status is never communicated by colour alone.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>1.4.4 — Resize Text</td>
+          <td>All type uses relative units (clamp, rem). Layouts tested at 200% text zoom in Figma — no content overflow or truncation on critical elements.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>2.5.5 — Target Size</td>
+          <td>All tappable elements spec'd at 44 × 44pt minimum. Sensitivity slider handle has explicit 44pt tap zone surrounding the 24pt visual handle.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>2.3.3 — Animation from Interactions</td>
+          <td>All transitions are short (&lt;300ms) and non-essential. A reduced-motion variant removes all transitions. Pulse animation stays below 3Hz photosensitivity threshold.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>3.3.2 — Labels or Instructions</td>
+          <td>The sensitivity slider is labelled "How hands-on do you want Penny to be?" with three named positions. No unlabelled sliders or toggles.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>3.1.5 — Reading Level</td>
+          <td>All Penny responses are written at a Grade 8 reading level. Financial terms are explained inline, never assumed. "Spend anomaly" is always followed by a plain-English description.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>4.1.2 — Name, Role, Value</td>
+          <td>Annotation specs include ARIA labels for all icon-only elements (dismiss, send, expand). Dynamic content (Penny's response) uses a live region so screen readers announce updates automatically.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>1.3.3 — Sensory Characteristics</td>
+          <td>Instructions never say "tap the green button" or "see the chart on the left." All instructions reference labels, not position or colour.</td>
+          <td><span class="badge-pass">Addressed</span></td>
+        </tr>
+        <tr>
+          <td>2.4.3 — Focus Order</td>
+          <td>Tab / focus order annotated in the Figma file for all 21 screens. Bottom sheet focus is trapped while open. Focus returns to the trigger element on dismiss.</td>
+          <td><span class="badge-considered">Annotated in Figma</span></td>
+        </tr>
+        <tr>
+          <td>1.1.1 — Non-text Content</td>
+          <td>All icons carry text alternatives in the annotation spec. Decorative dividers and background gradients are marked as presentational.</td>
+          <td><span class="badge-considered">Annotated in Figma</span></td>
+        </tr>
+        <tr>
+          <td>1.2.x — Time-based Media</td>
+          <td>Penny contains no audio or video. Not applicable to this prototype scope.</td>
+          <td><span class="badge-considered">N/A — no media</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout reveal">
+      <p>"Accessibility in a financial product is not a nice-to-have. If Penny cannot be used by someone with low vision, a motor impairment, or cognitive differences, it has failed the users who need financial clarity the most."</p>
+    </div>
+
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+<!-- DECISIONS -->
+<section class="section bg-paper" id="decisions">
+  <div class="container">
+
+    <div class="section-eyebrow">
+      <span class="section-num">09</span>
+      <span class="section-eyebrow-label">Design Decisions</span>
+    </div>
+    <h2 class="section-title">The hard calls —<br><em>and the reasoning behind them</em></h2>
+    <p class="section-lead">Every significant design decision in Penny came from a real constraint, not an aesthetic preference. This table maps the five biggest calls to the reasoning that drove them.</p>
+    <p class="section-body">Portfolio work without decision rationale is just a gallery. These are the five decisions where the obvious answer was wrong, and the constraint-aware answer required something less intuitive.</p>
+
+    <table class="decisions reveal">
+      <thead>
+        <tr>
+          <th scope="col">Decision</th>
+          <th scope="col">Options considered</th>
+          <th scope="col">What was chosen and why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Add-on layer vs. standalone app</td>
+          <td>Build Penny as a separate app with its own login, data sync, and identity. Or embed it as a layer inside existing bank apps.</td>
+          <td>Embedded layer. A standalone app requires users to re-authenticate, re-sync data, and context-switch. The bank already has the account and the data. An add-on layer eliminates onboarding friction entirely and is far easier to get internal sign-off on than a competing product surface.</td>
+        </tr>
+        <tr>
+          <td>Observations not directives</td>
+          <td>Give users direct savings recommendations: "You should cut dining to save $150." Or frame all guidance as data observations: "Your dining spend is higher than last month."</td>
+          <td>Observations only. In Canada, AI that says "you should" crosses into regulated personalised financial advice. Beyond compliance, directive language in a financial context triggers scepticism and erodes trust faster than it builds it. Penny surfaces the data and lets the user draw their own conclusions.</td>
+        </tr>
+        <tr>
+          <td>Sensitivity slider in onboarding</td>
+          <td>Skip proactivity preference entirely and use a default setting. Or surface the slider in a buried settings menu after onboarding. Or make it the centrepiece of screen 2 in the 3-screen intro.</td>
+          <td>Screen 2 of onboarding. Users who set their own AI proactivity level engage significantly more with AI features than those assigned a default. Framing it as "how hands-on do you want Penny to be?" makes it feel like a preference, not a permission prompt — critical for AI trust in finance.</td>
+        </tr>
+        <tr>
+          <td>Show source transactions under every answer</td>
+          <td>Show only Penny's answer. Or show the answer with an optional "see sources" link. Or always show the transactions that generated the answer below the response.</td>
+          <td>Always show sources. Financial AI that cannot be verified destroys trust on first use. Showing the exact transactions that generated the answer lets users audit Penny's reasoning. This also handles the "what if Penny is wrong" objection — users can see immediately whether a transaction was miscategorised.</td>
+        </tr>
+        <tr>
+          <td>Anomaly resolution sequence</td>
+          <td>Order the three resolution options — Set soft limit, I know / dismiss, Ask Penny — in any sequence. Most natural order might be dismiss first since it is the lowest-commitment action.</td>
+          <td>Ask Penny last, deliberately. Users who dismiss anomalies twice are significantly more receptive to AI engagement on the third encounter. Leading with the lowest-friction action trains dismissal. The sequence is designed to build engagement over time, not just resolve the immediate alert.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout reveal">
+      <p>"The decisions that are hardest to explain are usually the most important ones. If a decision is obvious, it probably was not a real decision."</p>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- IMPACT -->
+<section class="section bg-ink" id="impact">
+  <div class="container">
+
+    <div class="section-eyebrow">
+      <span class="section-num" style="background:rgba(199,210,254,0.12);color:var(--brand-m)">10</span>
+      <span class="section-eyebrow-label" style="color:rgba(255,255,255,0.35)">Outcomes</span>
+    </div>
+    <h2 class="section-title">What the prototype<br><em>demonstrated</em></h2>
+    <p class="section-lead" style="color:var(--white)">Five usability tests. Four measurable outcomes. One gap in Canadian banking that Penny proved is solvable at the UX layer.</p>
+    <p class="section-body">These outcomes come from a 5-participant usability study run on the interactive Figma prototype — not a live product. They are indicative, not statistically significant. The purpose was to identify friction points and validate core interaction assumptions before a second design round.</p>
+
+    <div class="impact-grid reveal">
+      <div class="impact-stat">
+        <div class="impact-num">62%</div>
+        <div class="impact-label">Estimated reduction in time to understand monthly spend vs. current bank app workaround</div>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num">4.4<span style="font-size:0.5em;opacity:0.6">/5</span></div>
+        <div class="impact-label">Average trust rating for Penny's AI responses after first prototype session (n=5)</div>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num">5/5</div>
+        <div class="impact-label">Participants completed the conversational query flow without assistance on first attempt</div>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-num">3</div>
+        <div class="impact-label">Critical screens redesigned after usability testing — sensitivity slider, anomaly detail, response layout</div>
+      </div>
+    </div>
+
+    <div class="two-col reveal">
+      <div class="takeaway-card">
+        <div class="takeaway-title">What worked immediately</div>
+        <ul class="takeaway-list">
+          <li>The conversational query flow — all 5 participants completed it without prompting and asked follow-up questions unprompted, which was the core engagement hypothesis</li>
+          <li>Source transaction display — participants explicitly said seeing the transactions made them trust the answer. "I can check if it got it right" was the verbatim from three separate sessions</li>
+          <li>The embedded approach — no participant asked where to find their account or how to connect data. The assumption of existing account context worked completely</li>
+        </ul>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-title">What was iterated after testing</div>
+        <ul class="takeaway-list">
+          <li>Sensitivity slider label — "Notification frequency" was misunderstood as push notifications. Rewritten to "How hands-on do you want Penny to be?" with labelled positions: Quiet, Balanced, Proactive</li>
+          <li>Anomaly detail screen — participants wanted to see the anomaly in the context of their full monthly spend, not as an isolated figure. A mini spend-context bar was added</li>
+          <li>Penny response layout — the initial layout put the action chip above the source transactions. Testing showed users wanted to verify the sources before deciding on an action. Order flipped</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <p>"I did not expect to be able to ask it a question and get an actual answer. Every other bank app just shows me the same pie chart."</p>
+      <cite>Usability participant, 29, Toronto — Flow 2 session</cite>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-left">
+    <h2>Want to walk through the prototype?</h2>
+    <p>Happy to walk through interaction flows, constraint rationale, or discuss how this approach applies to your product.</p>
+  </div>
+
+</footer>
+
+<script>
+// ── PROTOTYPE FLOW SWITCHER ─────────────────────────────
+// STEP: Paste your Figma prototype links below.
+// In Figma: press Play button (top right) > Share prototype > copy link
+
+  // Progress bar
+  const pb = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    if(pb) pb.style.width = Math.min(100,(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100)+'%';
+    // Tracker
+    const ids = ['header','problem','constraints','research','prototype','decisions','impact','accessibility'];
+    const dots = document.querySelectorAll('.tracker-dot');
+    let cur = 0;
+    ids.forEach((id,i) => {
+      const el = id==='header' ? document.querySelector('header') : document.getElementById(id);
+      if(el && window.scrollY >= el.offsetTop - 120) cur = i;
+    });
+    dots.forEach((d,i) => d.classList.toggle('active', i===cur));
+  }, {passive:true});
+
+const FLOWS = [
+  {
+    // Flow 1 Feature Introduction
+    // Paste your figma.com/proto/... link here:
+    url: "https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A3&node-id=142-4&viewport=117%2C64%2C0.59&t=XNAYFZfJtpEunqbB-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=142%3A4",
+    screens: "3 screens",
+    time: "No account setup",
+    note: "Works inside any existing bank app"
+  },
+  {
+    // Flow 2 Conversational Query
+    // Paste your figma.com/proto/... link here:
+    url: "https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A4&node-id=70-52&p=f&viewport=79%2C154%2C0.47&t=bLiHvkcb5WqCamLL-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=69%3A4",
+    screens: "4 screens",
+    time: "Under 30 seconds",
+    note: "Home with Ask Penny pill to chat to response with follow-up chips"
+  },
+  {
+    // Flow 3 Spend Anomaly
+    // Paste your figma.com/proto/... link here:
+    url: "https://www.figma.com/proto/N2ccFdqmrxong3x18aWLg9/Penny-AI?page-id=1%3A5&node-id=90-575&viewport=105%2C185%2C0.53&t=Qo7Qr1UvK0WL05i3-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=117%3A2",
+    screens: "5 screens",
+    time: "Under 60 seconds",
+    note: "Ambient card to anomaly detail to optimization plan to resolution"
+  }
+];
+
+function switchTab(i) {
+  document.querySelectorAll('.ftab').forEach((t, idx) => t.classList.toggle('active', idx === i));
+  // Show the right proto-card
+  [0,1,2].forEach(idx => {
+    const card = document.getElementById('proto-card-' + idx);
+    if(card) card.style.display = idx === i ? 'block' : 'none';
+  });
+  // Update meta strip
+  const flow = FLOWS[i];
+  const ms = document.getElementById('fmeta-screens');
+  const mt = document.getElementById('fmeta-time');
+  const mn = document.getElementById('fmeta-note');
+  if(ms) ms.textContent = flow.screens;
+  if(mt) mt.textContent = flow.time;
+  if(mn) mn.textContent = flow.note;
+}
+
+
+// ── PROTOTYPE TAB SWITCHER ──────────────────────────────
+function switchProto(i) {
+  const tabs   = document.querySelectorAll('.proto-tab');
+  const panels = document.querySelectorAll('.proto-embed-panel');
+
+  tabs.forEach((t, idx) => {
+    const active = idx === i;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', String(active));
+    t.setAttribute('tabindex', active ? '0' : '-1');
+  });
+
+  panels.forEach((p, idx) => {
+    const active = idx === i;
+    p.classList.toggle('active', active);
+    // Lazy-load: swap data-src into src on first activation
+    const frame = p.querySelector('iframe[data-src]');
+    if (active && frame && !frame.src) {
+      frame.src = frame.dataset.src;
+      frame.removeAttribute('data-src');
+    }
+  });
+}
+
+// ── SCROLL REVEAL ──────────────────────────────────────
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('in'), i * 60);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── BREADCRUMB + SMOOTH SCROLL ──────────────────────────
+const crumbLinks  = document.querySelectorAll('.crumb-link');
+const allSections = document.querySelectorAll('section[id]');
+const bcCurrent   = document.getElementById('bc-current');
+
+const sectionLabels = {
+  '':            'Overview',
+  'problem':     '01  Problem',
+  'constraints': '02  Constraints',
+  'research':    '03  Research',
+  'prototype':   '04  Prototype',
+  'accessibility': '05  Accessibility',
+  'decisions':   '06  Decisions',
+  'impact':      '07  Impact',
+};
+
+// Smooth scroll — offset for sticky nav (56px) + breadcrumb (44px) + 12px gap
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault(); // always prevent default for hash links
+    const href = a.getAttribute('href');
+    if(!href || href === '#'){ window.scrollTo({top:0,behavior:'smooth'}); return; }
+    const target = document.querySelector(href);
+    if(!target){ return; }
+    window.scrollTo({ top: target.offsetTop - 116, behavior: 'smooth' });
+  });
+});
+
+// Update active crumb on scroll
+function updateCrumbs() {
+  let cur = '';
+  allSections.forEach(s => {
+    if(window.scrollY >= s.offsetTop - 140) cur = s.id;
+  });
+
+  crumbLinks.forEach(a => {
+    const sec = a.dataset.section || '';
+    a.classList.toggle('active', sec === cur);
+  });
+
+  // Update current label on right
+  if(bcCurrent){
+    const label = sectionLabels[cur] || 'Overview';
+    bcCurrent.textContent = label;
+    bcCurrent.classList.toggle('visible', window.scrollY > 200);
+  }
+
+  // Auto-scroll breadcrumb to keep active crumb visible
+  const activeLink = document.querySelector('.crumb-link.active');
+  if(activeLink){
+    const bc = document.getElementById('breadcrumb');
+    if(bc) bc.scrollLeft = activeLink.parentElement.offsetLeft - 48;
+  }
+}
+
+window.addEventListener('scroll', updateCrumbs, { passive:true });
+updateCrumbs();
+</script>
+</body>
+</html>
